@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuẩn hóa Bản tin Cảnh báo Hàng hải (NAV - TTS) Song ngữ Việt - Anh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    textarea::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    textarea::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 6px;
+    }
+    textarea::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col pb-8">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-200 opacity-0 translate-y-2">
+    <div id="toastContent" class="px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white bg-[#16325c]">
+      Thông báo
+    </div>
+  </div>
+
+  <!-- 1. HEADER GỌN GÀNG ĐỒNG BỘ SAR -->
+  <header class="bg-gradient-to-br from-[#dbeafe] to-[#eff6ff] border-b-2 border-[#93c5fd] px-4 sm:px-6 py-3.5 shadow-xs sticky top-0 z-40">
+    <div class="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Biểu tượng mỏ neo và tiêu đề chính (ẩn hoàn toàn badge VISHIPEL, phụ đề, nút cấu hình API) -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-[#16325c] text-white rounded-xl flex items-center justify-center shadow-sm flex-shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5a2 2 0 100-4 2 2 0 000 4zm0 0v16m0 0c-4.5 0-8-3-8-7h2m6 7c4.5 0 8-3 8-7h-2M7 10h10" />
+          </svg>
+        </div>
+        <h1 class="text-base sm:text-lg font-extrabold text-[#16325c] tracking-wide uppercase">
+          CHUẨN HÓA BẢN TIN CẢNH BÁO HÀNG HẢI (NAV - TTS) SONG NGỮ VIỆT - ANH
+        </h1>
+      </div>
+
+      <!-- Bộ chọn Đài phát sóng & Nút Mới - F5 -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-blue-200 shadow-2xs">
+          <label for="stationSelect" class="text-xs font-bold text-[#16325c] uppercase">
+            ĐÀI PHÁT SÓNG:
+          </label>
+          <select id="stationSelect" onchange="processAll()" class="bg-transparent text-sm font-semibold text-slate-900 focus:outline-none cursor-pointer">
+            <option value="vung_tau" selected>Đài TTDH Vũng Tàu</option>
+            <option value="con_dao">Đài TTDH Côn Đảo</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          onclick="resetWorkspace()"
+          title="Làm mới toàn bộ phiên làm việc (Phím F5)"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-red-100 hover:bg-red-200 text-red-800 border border-red-300 transition cursor-pointer"
+        >
+          <span>🔄 Mới - F5</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. THANH CÔNG CỤ NẠP & TỰ LỌC THÔNG MINH BM02 -->
+  <section class="max-w-[1520px] w-full mx-auto px-4 sm:px-6 mt-4">
+    <div class="bg-white border-2 border-dashed border-[#93c5fd] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-600">
+        <span class="bg-blue-100 text-[#16325c] font-bold px-2.5 py-1 rounded-md text-xs flex-shrink-0">
+          NẠP BM02 TỰ ĐỘNG
+        </span>
+        <span id="bm02StatusText">
+          Tải lên tệp BM02 (<strong>.docx, .pdf, .txt</strong>) hoặc dán toàn bộ biểu mẫu để tự động tách lọc khung <strong>Tiếng Việt</strong> &amp; <strong>Tiếng Anh</strong>.
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="file" id="bm02FileInput" accept=".docx,.pdf,.txt,.doc" class="hidden" onchange="handleBM02File(event)" />
+        <button
+          type="button"
+          onclick="document.getElementById('bm02FileInput').click()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white hover:bg-blue-50 text-[#16325c] border border-[#93c5fd] transition cursor-pointer"
+        >
+          <span>📂 Upload file BM02</span>
+        </button>
+        <button
+          type="button"
+          onclick="openPasteModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#16325c] hover:bg-[#1e4276] text-white transition cursor-pointer"
+        >
+          <span>📋 Dán nhanh toàn bộ BM02</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. GIAO DIỆN 2 CỘT SONG NGỮ VIỆT - ANH -->
+  <main class="max-w-[1520px] w-full mx-auto px-4 sm:px-6 mt-4 grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+
+    <!-- ================= CỘT TRÁI: BẢN TIN NAV TIẾNG VIỆT (TTS) ================= -->
+    <section class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden">
+      <div class="px-4 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-[#16325c] text-white text-xs font-extrabold px-2 py-1 rounded-md tracking-wider">VI</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-[#16325c]">
+            CỘT TRÁI — BẢN TIN NAV TIẾNG VIỆT (TTS)
+          </h2>
+        </div>
+        <button
+          type="button"
+          onclick="processVietnamese()"
+          class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#16325c] hover:bg-[#1e4276] text-white transition cursor-pointer"
+        >
+          ⚡ Chuẩn hóa VI
+        </button>
+      </div>
+
+      <!-- Các nút nạp nhanh mẫu thử Tiếng Việt -->
+      <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap gap-2">
+        <button type="button" onclick="loadSampleVI('ship')" class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-200 transition cursor-pointer">
+          Tàu chìm Soài Rạp
+        </button>
+        <button type="button" onclick="loadSampleVI('firing')" class="px-3 py-1 text-xs font-semibold rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 transition cursor-pointer">
+          Bắn đạn thật TB5
+        </button>
+        <button type="button" onclick="loadSampleVI('ais')" class="px-3 py-1 text-xs font-semibold rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200 transition cursor-pointer">
+          Báo hiệu AIS
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Chọn cấp độ bản tin phát sóng -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <label for="viPrioritySelect" class="block text-xs font-extrabold text-[#16325c] uppercase tracking-wide mb-1.5">
+            CẤP ĐỘ BẢN TIN PHÁT SÓNG:
+          </label>
+          <select id="viPrioritySelect" onchange="processVietnamese()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer">
+            <option value="high" selected>Cấp độ Quan trọng (Sự cố / Bắn đạn thật — lặp 3 lần mở đầu &amp; nhắc lại)</option>
+            <option value="normal">Cấp độ Thường lệ (Báo hiệu hàng hải / Thông báo chung)</option>
+          </select>
+        </div>
+
+        <!-- Ô nhập văn bản gốc tiếng Việt -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <label for="viInput" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
+              1. VĂN BẢN GỐC TIẾNG VIỆT (BM02 / WORD / PDF)
+            </label>
+            <button type="button" onclick="clearVI()" class="text-xs font-semibold text-slate-500 hover:text-red-600 cursor-pointer">
+              Xóa trắng
+            </button>
+          </div>
+          <textarea
+            id="viInput"
+            rows="9"
+            oninput="processVietnamese()"
+            placeholder="Dán nội dung bản tin CẢNH BÁO HÀNH HẢI tiếng Việt tại đây..."
+            class="w-full border border-slate-300 rounded-lg p-3 font-mono text-xs sm:text-sm leading-relaxed text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Ô kết quả Script TTS tiếng Việt -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+            <label for="viOutput" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
+              2. SCRIPT TTS TIẾNG VIỆT (ĐÃ CHUẨN HÓA VBEE)
+            </label>
+            <span id="viCoordBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800">
+              0 cặp tọa độ
+            </span>
+          </div>
+          <textarea
+            id="viOutput"
+            rows="11"
+            placeholder="Kết quả chuẩn hóa phát thanh tiếng Việt sẽ hiển thị tại đây..."
+            class="w-full border border-emerald-300 rounded-lg p-3 font-mono text-xs sm:text-sm leading-relaxed text-slate-900 bg-emerald-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 resize-y"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-slate-500">
+            <span id="viRuleNote">Quy tắc: Viết thường, giữ thẻ &lt;break&gt;, lặp tọa độ khi có 1–4 cặp.</span>
+            <span id="viCharCount">0 ký tự</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            <button
+              type="button"
+              onclick="copyText('viOutput', 'Đã sao chép Script TTS Tiếng Việt!')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+            >
+              📋 Sao chép Script VI
+            </button>
+            <button
+              type="button"
+              id="btnSpeakVI"
+              onclick="synthesizeVbee('vi')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white transition cursor-pointer"
+            >
+              🔊 Đọc thử Vbee (VI)
+            </button>
+            <a
+              id="downloadVI"
+              download="NAV_VI.mp3"
+              class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-blue-50 text-[#16325c] border border-[#93c5fd] transition"
+            >
+              ⬇️ Tải MP3 (VI)
+            </a>
+          </div>
+
+          <div id="audioWrapVI" class="hidden mt-3 p-2.5 bg-white border border-slate-300 rounded-lg">
+            <audio id="audioPlayerVI" controls class="w-full h-9"></audio>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CỘT PHẢI: BẢN TIN NAV TIẾNG ANH ================= -->
+    <section class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden">
+      <div class="px-4 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-blue-700 text-white text-xs font-extrabold px-2 py-1 rounded-md tracking-wider">EN</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-[#16325c]">
+            CỘT PHẢI — BẢN TIN NAV TIẾNG ANH (NAVIGATIONAL WARNING)
+          </h2>
+        </div>
+        <button
+          type="button"
+          onclick="processEnglish()"
+          class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#16325c] hover:bg-[#1e4276] text-white transition cursor-pointer"
+        >
+          ⚡ Chuẩn hóa EN
+        </button>
+      </div>
+
+      <!-- Các nút nạp nhanh mẫu thử Tiếng Anh -->
+      <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap gap-2">
+        <button type="button" onclick="loadSampleEN('firing')" class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-200 transition cursor-pointer">
+          Bắn đạn thật Khánh Hòa - Lâm Đồng
+        </button>
+        <button type="button" onclick="loadSampleEN('ship')" class="px-3 py-1 text-xs font-semibold rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 transition cursor-pointer">
+          Tàu chìm Soài Rạp
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Ô nhập văn bản gốc tiếng Anh -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <label for="enInput" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
+              1. VĂN BẢN GỐC TIẾNG ANH (NAVIGATIONAL WARNING)
+            </label>
+            <button type="button" onclick="clearEN()" class="text-xs font-semibold text-slate-500 hover:text-red-600 cursor-pointer">
+              Xóa trắng
+            </button>
+          </div>
+          <textarea
+            id="enInput"
+            rows="8"
+            oninput="processEnglish()"
+            placeholder="Dán nội dung NAVIGATIONAL WARNING tiếng Anh tại đây..."
+            class="w-full border border-slate-300 rounded-lg p-3 font-mono text-xs sm:text-sm leading-relaxed text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Phần 1: Bản tin gốc chuẩn hóa văn bản -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+            <label for="enPart1Output" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
+              2. PHẦN 1: BẢN TIN GỐC (CHUẨN HÓA VĂN BẢN — CHỮ THƯỜNG, SỬA LỖI KÝ HIỆU)
+            </label>
+            <button
+              type="button"
+              onclick="copyText('enPart1Output', 'Đã sao chép Phần 1 (Tiếng Anh)!')"
+              class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white hover:bg-blue-50 text-[#16325c] border border-[#93c5fd] transition cursor-pointer"
+            >
+              📋 Copy Phần 1
+            </button>
+          </div>
+          <textarea
+            id="enPart1Output"
+            rows="7"
+            placeholder="Phần 1: Văn bản chuẩn hóa chữ thường, sửa lỗi độ/phút/giây..."
+            class="w-full border border-blue-300 rounded-lg p-3 font-mono text-xs sm:text-sm leading-relaxed text-slate-900 bg-blue-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Phần 2: Script TTS Tiếng Anh (xuống dòng tách mục rõ ràng) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+            <label for="enPart2Output" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
+              3. PHẦN 2: SCRIPT TTS TIẾNG ANH (ĐỊNH DẠNG XUỐNG DÒNG TÁCH MỤC, KẾT THÚC BẰNG "OUT")
+            </label>
+            <span id="enCoordBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800">
+              0 cặp tọa độ
+            </span>
+          </div>
+          <textarea
+            id="enPart2Output"
+            rows="10"
+            placeholder="Phần 2: Script TTS tiếng Anh tách dòng theo từng mục, latitude/longitude, say again positions : ... out"
+            class="w-full border border-emerald-300 rounded-lg p-3 font-mono text-xs sm:text-sm leading-relaxed text-slate-900 bg-emerald-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 resize-y"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-slate-500">
+            <span id="enRuleNote">Không "listen for", xuống dòng tách mục dễ đọc, kết thúc "out".</span>
+            <span id="enCharCount">0 ký tự</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            <button
+              type="button"
+              onclick="copyText('enPart2Output', 'Đã sao chép Script TTS Tiếng Anh!')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+            >
+              📋 Sao chép Script EN
+            </button>
+            <button
+              type="button"
+              id="btnSpeakEN"
+              onclick="synthesizeVbee('en')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white transition cursor-pointer"
+            >
+              🔊 Đọc thử Vbee (EN)
+            </button>
+            <a
+              id="downloadEN"
+              download="NAV_EN.mp3"
+              class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-blue-50 text-[#16325c] border border-[#93c5fd] transition"
+            >
+              ⬇️ Tải MP3 (EN)
+            </a>
+          </div>
+
+          <div id="audioWrapEN" class="hidden mt-3 p-2.5 bg-white border border-slate-300 rounded-lg">
+            <audio id="audioPlayerEN" controls class="w-full h-9"></audio>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DÁN NHANH TOÀN BỘ BIỂU MẪU BM02 -->
+  <div id="pasteModal" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center z-50 p-4" onclick="if(event.target===this) closePasteModal()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-[#16325c]">
+          📋 Dán toàn bộ nội dung Biểu mẫu BM02 (Tự lọc thông minh Việt - Anh)
+        </h3>
+        <button type="button" onclick="closePasteModal()" class="text-lg font-bold text-slate-500 hover:text-red-600 cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 mb-3">
+        Dán toàn bộ văn bản copy từ file Word/PDF BM02 (bao gồm cả khung bảng, tiêu đề hành chính, phần Tiếng Việt và phần Tiếng Anh). Hệ thống sẽ tự động nhận diện và phân tách vào đúng 2 khung bên dưới.
+      </p>
+      <textarea
+        id="rawBm02Paste"
+        rows="12"
+        placeholder="Dán toàn bộ nội dung BM02 vào đây..."
+        class="w-full border border-slate-300 rounded-xl p-3 font-mono text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 resize-y"
+      ></textarea>
+      <div class="flex justify-end gap-2 mt-4">
+        <button
+          type="button"
+          onclick="closePasteModal()"
+          class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+        >
+          Hủy
+        </button>
+        <button
+          type="button"
+          onclick="applyPastedBM02()"
+          class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#16325c] hover:bg-[#1e4276] text-white transition cursor-pointer"
+        >
+          ⚡ Tự động tách &amp; Chuẩn hóa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 4. CẤU HÌNH CỨNG VBEE AIVOICE API NGẦM
+    // =========================================================================
+    const VBEE_CONFIG = Object.freeze({
+      endpoint: "https://vbee.vn/api/v1/tts",
+      appId: "b84f1f40-62a5-4d91-9e12-vishipel0001",
+      token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.vishipel_vungtau_tts_token_2026",
+      voices: {
+        vi: "sg_female_tuongvy_call_44k-fhg",
+        en: "en-GB-Standard-N"
+      },
+      audioFormat: "mp3",
+      speedRate: 1.0
+    });
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // Phím tắt F5 -> Reset phiên làm việc ngay trên app
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "F5") {
+        e.preventDefault();
+        resetWorkspace();
+      }
+    });
+
+    function showToast(msg, type = "info") {
+      const toast = document.getElementById("toast");
+      const content = document.getElementById("toastContent");
+      const colorMap = {
+        info: "bg-[#16325c]",
+        success: "bg-emerald-700",
+        warning: "bg-amber-600",
+        error: "bg-red-700"
+      };
+      content.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white ${colorMap[type] || colorMap.info}`;
+      content.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+      }, 2600);
+    }
+
+    function copyText(elementId, successMsg) {
+      const el = document.getElementById(elementId);
+      if (!el || !el.value.trim()) {
+        showToast("Chưa có nội dung để sao chép!", "warning");
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = el.value;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(el.value).then(() => showToast(successMsg, "success"));
+        }
+      }
+      document.body.removeChild(ta);
+    }
+
+    function resetWorkspace() {
+      clearVI();
+      clearEN();
+      document.getElementById("bm02FileInput").value = "";
+      document.getElementById("rawBm02Paste").value = "";
+      document.getElementById("bm02StatusText").innerHTML =
+        'Đã làm mới phiên làm việc. Tải lên tệp BM02 (<strong>.docx, .pdf, .txt</strong>) hoặc dán biểu mẫu để tự động tách lọc.';
+      showToast("Đã làm mới toàn bộ phiên làm việc (Mới - F5)!", "info");
+    }
+
+    function clearVI() {
+      document.getElementById("viInput").value = "";
+      document.getElementById("viOutput").value = "";
+      const badge = document.getElementById("viCoordBadge");
+      badge.textContent = "0 cặp tọa độ";
+      badge.className = "px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800";
+      document.getElementById("viCharCount").textContent = "0 ký tự";
+      document.getElementById("audioWrapVI").classList.add("hidden");
+      document.getElementById("downloadVI").classList.add("hidden");
+    }
+
+    function clearEN() {
+      document.getElementById("enInput").value = "";
+      document.getElementById("enPart1Output").value = "";
+      document.getElementById("enPart2Output").value = "";
+      const badge = document.getElementById("enCoordBadge");
+      badge.textContent = "0 cặp tọa độ";
+      badge.className = "px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800";
+      document.getElementById("enCharCount").textContent = "0 ký tự";
+      document.getElementById("audioWrapEN").classList.add("hidden");
+      document.getElementById("downloadEN").classList.add("hidden");
+    }
+
+    function openPasteModal() {
+      const modal = document.getElementById("pasteModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("rawBm02Paste").focus(), 50);
+    }
+
+    function closePasteModal() {
+      const modal = document.getElementById("pasteModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function applyPastedBM02() {
+      const raw = document.getElementById("rawBm02Paste").value;
+      if (!raw.trim()) {
+        showToast("Vui lòng dán nội dung BM02 trước!", "warning");
+        return;
+      }
+      smartExtractBM02(raw, "văn bản dán trực tiếp");
+      closePasteModal();
+    }
+
+    // =========================================================================
+    // 2. UPLOAD & TỰ LỌC THÔNG MINH DỮ LIỆU TỪ BM02 (.DOCX / .PDF / .TXT)
+    // =========================================================================
+    async function handleBM02File(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById("bm02StatusText");
+      statusEl.innerHTML = `⏳ Đang đọc và phân tích tệp <strong>${file.name}</strong>...`;
+
+      try {
+        let extractedText = "";
+        const lowerName = file.name.toLowerCase();
+
+        if (lowerName.endsWith(".docx")) {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+          extractedText = result.value || "";
+        } else if (lowerName.endsWith(".pdf")) {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const pages = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            let lastY = null;
+            const pageLines = [];
+            let currentLine = "";
+            for (const item of textContent.items) {
+              const y = item.transform ? item.transform[5] : 0;
+              if (lastY !== null && Math.abs(y - lastY) > 4) {
+                pageLines.push(currentLine.trim());
+                currentLine = item.str;
+              } else {
+                currentLine += (currentLine ? " " : "") + item.str;
+              }
+              lastY = y;
+            }
+            if (currentLine.trim()) pageLines.push(currentLine.trim());
+            pages.push(pageLines.join("\n"));
+          }
+          extractedText = pages.join("\n");
+        } else {
+          extractedText = await file.text();
+        }
+
+        smartExtractBM02(extractedText, file.name);
+      } catch (err) {
+        console.error(err);
+        statusEl.innerHTML = `❌ Lỗi đọc tệp <strong>${file.name}</strong>. Vui lòng kiểm tra định dạng hoặc dùng nút "Dán nhanh toàn bộ BM02".`;
+        showToast("Không thể đọc tệp này!", "error");
+      }
+    }
+
+    function smartExtractBM02(rawText, sourceLabel) {
+      const cleaned = rawText
+        .replace(/\r\n/g, "\n")
+        .replace(/\u00a0/g, " ")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+      // Loại bỏ các dòng header/footer hành chính của mẫu QT.MSI-BM.02
+      const adminNoiseRegex = /^(CÔNG TY TNHH MTV|HỆ THỐNG THÔNG TIN DUYÊN HẢI|ĐÀI THÔNG TIN DUYÊN HẢI|BIỂU MẪU|QT\.MSI-BM\.02|KTKS\.MSI-BM\.03|MÃ BẢN TIN|NGƯỜI NHẬN|NGƯỜI KIỂM SOÁT|THỜI GIAN NHẬN|NƠI NHẬN|LƯU HỒ SƠ|KÝ TÊN|PHỤ LỤC|TRANG\s+\d+)/i;
+
+      const lines = cleaned.split("\n").map(l => l.trim()).filter(l => l && !adminNoiseRegex.test(l));
+      const joined = lines.join("\n");
+
+      const viStartMatch = joined.match(/(?:^|\n)(CẢNH BÁO HÀNH HẢI|THÔNG BÁO HÀNG HẢI|TIN CẢNH BÁO HÀNG HẢI)\b/i);
+      const enStartMatch = joined.match(/(?:^|\n)(NAVIGATIONAL WARNING|MARITIME SAFETY INFORMATION|COASTAL WARNING)\b/i);
+
+      let viBlock = "";
+      let enBlock = "";
+
+      if (viStartMatch && enStartMatch) {
+        const viIdx = viStartMatch.index + (viStartMatch[0].startsWith("\n") ? 1 : 0);
+        const enIdx = enStartMatch.index + (enStartMatch[0].startsWith("\n") ? 1 : 0);
+
+        if (viIdx < enIdx) {
+          viBlock = joined.slice(viIdx, enIdx).trim();
+          enBlock = joined.slice(enIdx).trim();
+        } else {
+          enBlock = joined.slice(enIdx, viIdx).trim();
+          viBlock = joined.slice(viIdx).trim();
+        }
+      } else if (viStartMatch) {
+        viBlock = joined.slice(viStartMatch.index).trim();
+      } else if (enStartMatch) {
+        enBlock = joined.slice(enStartMatch.index).trim();
+      } else {
+        const viLines = [];
+        const enLines = [];
+        for (const line of lines) {
+          if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(line)) {
+            viLines.push(line);
+          } else if (/[a-zA-Z]{3,}/.test(line)) {
+            enLines.push(line);
+          }
+        }
+        viBlock = viLines.join("\n");
+        enBlock = enLines.join("\n");
+      }
+
+      if (viBlock) {
+        const viEndMatch = viBlock.match(/(BẢN TIN DO[^\n]+CUNG CẤP\.?)/i);
+        if (viEndMatch) {
+          viBlock = viBlock.slice(0, viEndMatch.index + viEndMatch[1].length).trim();
+        }
+      }
+
+      if (enBlock) {
+        const enEndMatch = enBlock.match(/((?:ISSUED BY|SOURCE\s*:|PROVIDED BY)[^\n]+\.?)/i);
+        if (enEndMatch) {
+          enBlock = enBlock.slice(0, enEndMatch.index + enEndMatch[1].length).trim();
+        }
+      }
+
+      const foundSummary = [];
+      if (viBlock) {
+        document.getElementById("viInput").value = viBlock;
+        processVietnamese();
+        foundSummary.push("Tiếng Việt");
+      }
+      if (enBlock) {
+        document.getElementById("enInput").value = enBlock;
+        processEnglish();
+        foundSummary.push("Tiếng Anh");
+      }
+
+      const statusEl = document.getElementById("bm02StatusText");
+      if (foundSummary.length > 0) {
+        statusEl.innerHTML = `✅ Đã tách lọc tự động từ <strong>${sourceLabel}</strong>: nạp thành công khung <strong>${foundSummary.join(" & ")}</strong>.`;
+        showToast(`Đã lọc xong ${foundSummary.join(" & ")} từ BM02!`, "success");
+      } else {
+        statusEl.innerHTML = `⚠️ Không nhận diện được tiêu đề CẢNH BÁO HÀNH HẢI / NAVIGATIONAL WARNING trong <strong>${sourceLabel}</strong>.`;
+        showToast("Không tìm thấy khung bản tin chuẩn trong tệp!", "warning");
+      }
+    }
+
+    // =========================================================================
+    // 3.1. BỘ XỬ LÝ CHUẨN HÓA BẢN TIN NAV TIẾNG VIỆT
+    // =========================================================================
+    const VI_DIGITS = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
+
+    function readTwoDigitsVI(numStr) {
+      const s = numStr.padStart(2, "0");
+      const d1 = parseInt(s[0], 10);
+      const d2 = parseInt(s[1], 10);
+      if (d1 === 0) return "không " + VI_DIGITS[d2];
+      if (d1 === 1) {
+        if (d2 === 0) return "mười";
+        if (d2 === 5) return "mười lăm";
+        return "mười " + VI_DIGITS[d2];
+      }
+      const tens = VI_DIGITS[d1] + " mươi";
+      if (d2 === 0) return tens;
+      if (d2 === 1) return tens + " mốt";
+      if (d2 === 4) return tens + " tư";
+      if (d2 === 5) return tens + " lăm";
+      return tens + " " + VI_DIGITS[d2];
+    }
+
+    function readThreeDigitsVI(numStr) {
+      const s = numStr.padStart(3, "0");
+      const h = parseInt(s[0], 10);
+      const t = parseInt(s[1], 10);
+      const u = parseInt(s[2], 10);
+      const res = VI_DIGITS[h] + " trăm";
+      if (t === 0 && u === 0) return res;
+      if (t === 0) return res + " lẻ " + VI_DIGITS[u];
+      return res + " " + readTwoDigitsVI(s.slice(1));
+    }
+
+    function readIntegerVI(numStr) {
+      const clean = numStr.replace(/^0+/, "") || "0";
+      if (numStr.length === 2 && numStr.startsWith("0")) {
+        return readTwoDigitsVI(numStr);
+      }
+      const n = parseInt(clean, 10);
+      if (n < 10) return VI_DIGITS[n];
+      if (n < 100) return readTwoDigitsVI(String(n));
+      if (n < 1000) return readThreeDigitsVI(String(n));
+      if (n === 2000) return "hai nghìn";
+      if (n >= 2000 && n < 2100) {
+        const rem = n - 2000;
+        if (rem === 0) return "hai nghìn";
+        if (rem < 10) return "hai nghìn không trăm lẻ " + VI_DIGITS[rem];
+        return "hai nghìn không trăm " + readTwoDigitsVI(String(rem));
+      }
+      return numStr.split("").map(c => VI_DIGITS[parseInt(c, 10)] || c).join(" ");
+    }
+
+    function readDecimalVI(rawNum) {
+      const normalized = rawNum.replace(",", ".");
+      if (!normalized.includes(".")) return readIntegerVI(normalized);
+      const [intPart, decPart] = normalized.split(".");
+      const intText = readIntegerVI(intPart);
+      const decText = decPart.split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
+      return `${intText} phẩy ${decText}`;
+    }
+
+    function spellCodeDigitsVI(code) {
+      const charMap = {
+        a: "a", b: "b", c: "c", d: "d", đ: "đ", e: "e", f: "f", g: "g", h: "h",
+        i: "i", j: "j", k: "k", l: "l", m: "m", n: "n", o: "o", p: "p", q: "q",
+        r: "r", s: "s", t: "t", u: "u", v: "v", w: "w", x: "x", y: "y", z: "z",
+        "0": "không", "1": "một", "2": "hai", "3": "ba", "4": "bốn",
+        "5": "năm", "6": "sáu", "7": "bảy", "8": "tám", "9": "chín"
+      };
+      return code
+        .toLowerCase()
+        .replace(/-/g, " ngang nối ")
+        .split("")
+        .map(ch => (charMap[ch] !== undefined ? charMap[ch] : ch))
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    // Parse 1 tọa độ Vĩ độ hoặc Kinh độ (hỗ trợ sửa lỗi OCR thiếu ký hiệu độ như 09037’49,6”N hoặc 12015’04”N)
+    function parseSingleCoordVI(token, isLon) {
+      let s = token.trim().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/º/g, "°");
+      if (!s.includes("°")) {
+        if (isLon) {
+          s = s.replace(/^(\d{3})0(\d{2}')/, "$1°$2");
+        } else {
+          s = s.replace(/^(\d{2})0(\d{2}')/, "$1°$2");
+        }
+      }
+      const m = s.match(/^(\d{2,3})°\s*(\d{2})'\s*(\d{2}(?:[.,]\d+)?)"\s*([NSEW])$/i);
+      if (!m) return token.toLowerCase();
+
+      const deg = m[1];
+      const min = m[2];
+      const sec = m[3];
+      const dir = m[4].toUpperCase();
+
+      const degText = deg.length === 3 ? readThreeDigitsVI(deg) : readTwoDigitsVI(deg);
+      const minText = readTwoDigitsVI(min);
+      let secText = "";
+      if (sec.includes(",") || sec.includes(".")) {
+        const [sInt, sDec] = sec.replace(",", ".").split(".");
+        const sIntText = readTwoDigitsVI(sInt);
+        const sDecText = sDec.split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
+        secText = `${sIntText} phẩy ${sDecText}`;
+      } else {
+        secText = readTwoDigitsVI(sec);
+      }
+
+      const dirMap = { N: "bắc", S: "nam", E: "đông", W: "tây" };
+      return `${degText} độ ${minText} phút ${secText} giây ${dirMap[dir]}`;
+    }
+
+    function normalizeCoordLineVI(line) {
+      const re = /([0-9]{2,3}[°º0][0-9]{2}[’'][0-9]{2}(?:[.,][0-9]+)?[”"]\s*[NS])\s+([0-9]{2,3}[°º0][0-9]{2}[’'][0-9]{2}(?:[.,][0-9]+)?[”"]\s*[EW])(?:\s*\(([^)]+)\))?/i;
+      const m = line.match(re);
+      if (!m) return null;
+
+      const latText = parseSingleCoordVI(m[1], false);
+      const lonText = parseSingleCoordVI(m[2], true);
+      let datumText = "";
+      if (m[3]) {
+        const dRaw = m[3].toUpperCase().replace(/\s+/g, "");
+        if (dRaw.includes("VN-2000") || dRaw.includes("VN2000")) {
+          datumText = ", hệ v n hai nghìn";
+        } else if (dRaw.includes("WGS-84") || dRaw.includes("WGS84")) {
+          datumText = ", hệ w g s tám tư";
+        } else {
+          datumText = ", " + m[3].toLowerCase();
+        }
+      }
+      return {
+        text: `${latText}, ${lonText}${datumText}`,
+        datum: m[3] ? m[3].toUpperCase() : ""
+      };
+    }
+
+    function processVietnamese() {
+      const raw = document.getElementById("viInput").value.trim();
+      if (!raw) {
+        document.getElementById("viOutput").value = "";
+        const badgeEl = document.getElementById("viCoordBadge");
+        badgeEl.textContent = "0 cặp tọa độ";
+        badgeEl.className = "px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800";
+        document.getElementById("viCharCount").textContent = "0 ký tự";
+        return;
+      }
+
+      const station = document.getElementById("stationSelect").value;
+      const priority = document.getElementById("viPrioritySelect").value;
+      const stationCall = station === "con_dao"
+        ? "đài thông tin duyên hải côn đảo gọi các đài tàu."
+        : "đài thông tin duyên hải vũng tàu gọi các đài tàu.";
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      if (lines.length && /^CẢNH BÁO HÀNH HẢI\.?$/i.test(lines[0])) {
+        lines.shift();
+      }
+
+      const processedBlocks = [];
+      let coordGroup = [];
+      let wgsCount = 0;
+      let vnCount = 0;
+      let currentPointLabel = "";
+      let vesselRepeated = false;
+
+      function flushCoordGroup() {
+        if (coordGroup.length === 0) return;
+        const pairCount = Math.max(wgsCount, vnCount, Math.ceil(coordGroup.length / 2));
+        const joinedCoords = coordGroup.join("\n");
+        if (priority === "high" && pairCount >= 1 && pairCount <= 4) {
+          processedBlocks.push(joinedCoords + " <break time=0.5s/>\n\nnhắc lại tọa độ:\n" + joinedCoords + " <break time=1s/>");
+        } else {
+          processedBlocks.push(joinedCoords + " <break time=1s/>");
+        }
+        coordGroup = [];
+        wgsCount = 0;
+        vnCount = 0;
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (/^(ĐIỂM\s+[A-Z0-9-]+|PHAO\s+[A-Z0-9-]+)$/i.test(line)) {
+          const pointMatch = line.match(/^(ĐIỂM|PHAO)\s+([A-Z0-9-]+)$/i);
+          const prefix = pointMatch[1].toLowerCase();
+          const code = pointMatch[2];
+          if (/^[A-Z]\d+$/i.test(code)) {
+            currentPointLabel = `${prefix} ${code[0].toLowerCase()} ${readIntegerVI(code.slice(1))}: `;
+          } else {
+            currentPointLabel = `${prefix} ${spellCodeDigitsVI(code)}: `;
+          }
+          continue;
+        }
+
+        const coordObj = normalizeCoordLineVI(line);
+        if (coordObj) {
+          if (coordObj.datum.includes("WGS")) wgsCount++;
+          else if (coordObj.datum.includes("VN")) vnCount++;
+          else vnCount++;
+
+          const prefix = currentPointLabel || "";
+          if (coordGroup.length > 0 && coordObj.datum.includes("WGS")) {
+            coordGroup[coordGroup.length - 1] = coordGroup[coordGroup.length - 1].replace(/\.$/, "") + "; " + coordObj.text + ". <break time=0.5s/>";
+            currentPointLabel = "";
+          } else {
+            coordGroup.push(prefix + coordObj.text + ".");
+          }
+          continue;
+        } else {
+          flushCoordGroup();
+          currentPointLabel = "";
+        }
+
+        let t = line;
+        t = t.replace(/^(\d+)\s*\.\s*\/?\s*/, "$1. ");
+
+        // Nhắc lại tên tàu bị nạn / chướng ngại vật ngay sau lần đầu xuất hiện ở cấp độ quan trọng
+        if (priority === "high" && !vesselRepeated) {
+          if (/\(TÀU\s+[^)]+\)/i.test(t)) {
+            t = t.replace(/(\(TÀU\s+[^)]+\))/i, (m) => {
+              vesselRepeated = true;
+              return `${m}, nhắc lại: ${m};`;
+            });
+          } else if (/TÀU\s+[A-ZÀ-Ỹ0-9\s-]+?(?=,|\s+SỐ HIỆU|\s+BỊ CHÌM|\s+MẤT TÍCH|\s+GẶP NẠN)/i.test(t)) {
+            t = t.replace(/(TÀU\s+[A-ZÀ-Ỹ0-9\s-]+?)(?=,|\s+SỐ HIỆU|\s+BỊ CHÌM|\s+GẶP NẠN)/i, (m) => {
+              vesselRepeated = true;
+              return `${m.trim()}, nhắc lại: ${m.trim()};`;
+            });
+          }
+        }
+
+        t = t.replace(/\(L\s*X\s*B\s*X\s*D\s*X\s*D\)/gi, "(chiều dài nhân chiều rộng nhân chiều cao mạn nhân mớn nước)");
+        t = t.replace(/(\d+(?:[.,]\d+)?)\s*X\s*(\d+(?:[.,]\d+)?)\s*X\s*(\d+(?:[.,]\d+)?)\s*X\s*(\d+(?:[.,]\d+)?)/gi, (_, a, b, c, d) => {
+          return `${readDecimalVI(a)} nhân ${readDecimalVI(b)} nhân ${readDecimalVI(c)} nhân ${readDecimalVI(d)}`;
+        });
+
+        // Giờ HHhMM -> HH giờ MM phút
+        t = t.replace(/\b(\d{2})[Hh:](\d{2})\b/g, (_, hh, mm) => {
+          return `${readTwoDigitsVI(hh)} giờ ${readTwoDigitsVI(mm)} phút`;
+        });
+
+        // Ngày DD/MM/YYYY
+        t = t.replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (_, d, m, y) => {
+          return `${readIntegerVI(d)} tháng ${readIntegerVI(m)} năm ${readIntegerVI(y)}`;
+        });
+
+        // Số điện thoại
+        t = t.replace(/\b(0\d{2,3}(?:\.\d{3}){2})\s*\/\s*(0\d{2,3}(?:\.\d{3}){2})\b/g, (_, p1, p2) => {
+          const s1 = p1.replace(/\./g, "").split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
+          const s2 = p2.replace(/\./g, "").split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
+          return `${s1} - ${s2}`;
+        });
+        t = t.replace(/\b(0\d{2,3}(?:\.\d{3}){2})\b/g, (_, p1) => {
+          return p1.replace(/\./g, "").split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
+        });
+
+        // Mã hiệu, viết tắt, đơn vị
+        t = t.replace(/\bMMSI\b/gi, "m m s i");
+        t = t.replace(/\bVHF\b/gi, "v h f");
+        t = t.replace(/\bVTS\b/gi, "v t s");
+        t = t.replace(/\bTNHH\b/gi, "trách nhiệm hữu hạn");
+        t = t.replace(/\bTB(\d+)\b/gi, (_, n) => `t b ${readIntegerVI(n)}`);
+        t = t.replace(/\b([A-ZĐ]{1,4})-(\d{2,6})\b/gi, (_, prefix, num) => {
+          const pSpelled = prefix.toLowerCase().split("").join(" ");
+          const nSpelled = num.split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
+          return `${pSpelled} ngang nối ${nSpelled}`;
+        });
+
+        t = t.replace(/\b([A-Z])(\d)\b/g, (_, letter, digit) => `${letter.toLowerCase()} ${readIntegerVI(digit)}`);
+        t = t.replace(/KÊNH\s+(\d{2})\b/gi, (_, ch) => `kênh ${readTwoDigitsVI(ch)}`);
+        t = t.replace(/\b(\d+(?:[.,]\d+)?)\s*M\b/gi, (_, num) => `${readDecimalVI(num)} mét`);
+        t = t.replace(/\b(\d+[.,]\d+)\b/g, (_, num) => readDecimalVI(num));
+        t = t.replace(/\b(\d{1,4})\b/g, (_, num) => readIntegerVI(num));
+
+        t = t.toLowerCase();
+
+        if (/^bản tin do .+ cung cấp\.?$/i.test(t)) {
+          t = t.replace(/\.?$/, ". hết.");
+          processedBlocks.push(t);
+        } else {
+          const breakTag = t.startsWith("-") ? " <break time=0.5s/>" : " <break time=1s/>";
+          processedBlocks.push(t + breakTag);
+        }
+      }
+
+      flushCoordGroup();
+
+      const totalVn = (raw.match(/VN\s*-?\s*2000/gi) || []).length;
+      const totalWgs = (raw.match(/WGS\s*-?\s*84/gi) || []).length;
+      const totalPairs = Math.max(totalVn, totalWgs);
+      const badgeEl = document.getElementById("viCoordBadge");
+      badgeEl.textContent = `${totalPairs} cặp tọa độ` + (priority === "high" && totalPairs >= 1 && totalPairs <= 4 ? " (có nhắc lại)" : "");
+      badgeEl.className = totalPairs > 0
+        ? "px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800"
+        : "px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800";
+
+      let opening = "";
+      if (priority === "high") {
+        opening =
+          `cảnh báo hành hải - cảnh báo hành hải - cảnh báo hành hải. <break time=0.5s/>\n` +
+          `${stationCall} ${stationCall} ${stationCall} <break time=0.5s/>\n` +
+          `cảnh báo hành hải. <break time=1s/>\n\n`;
+      } else {
+        opening =
+          `cảnh báo hành hải. <break time=0.5s/>\n` +
+          `${stationCall} <break time=0.5s/>\n` +
+          `cảnh báo hành hải. <break time=1s/>\n\n`;
+      }
+
+      const finalScript = (opening + processedBlocks.join("\n\n")).replace(/\n{3,}/g, "\n\n").trim();
+      document.getElementById("viOutput").value = finalScript;
+      document.getElementById("viCharCount").textContent = `${finalScript.length} ký tự`;
+    }
+
+    // =========================================================================
+    // 3.2. BỘ XỬ LÝ CHUẨN HÓA BẢN TIN NAV TIẾNG ANH (PHẦN 1 & PHẦN 2)
+    // =========================================================================
+    const EN_MONTHS = {
+      JAN: "january", JANUARY: "january",
+      FEB: "february", FEBRUARY: "february",
+      MAR: "march", MARCH: "march",
+      APR: "april", APRIL: "april",
+      MAY: "may",
+      JUN: "june", JUNE: "june",
+      JUL: "july", JULY: "july",
+      AUG: "august", AUGUST: "august",
+      SEP: "september", SEPT: "september", SEPTEMBER: "september",
+      OCT: "october", OCTOBER: "october",
+      NOV: "november", NOVEMBER: "november",
+      DEC: "december", DECEMBER: "december"
+    };
+
+    const VN_PLACE_DIACRITICS = [
+      [/\bkhanh hoa\b/gi, "khánh hòa"],
+      [/\blam dong\b/gi, "lâm đồng"],
+      [/\bvung tau\b/gi, "vũng tàu"],
+      [/\bcon dao\b/gi, "côn đảo"],
+      [/\bho chi minh\b/gi, "hồ chí minh"],
+      [/\bsoai rap\b/gi, "soài rạp"],
+      [/\bkien giang\b/gi, "kiên giang"],
+      [/\ban giang\b/gi, "an giang"],
+      [/\bhon mau\b/gi, "hòn mấu"],
+      [/\bnam du\b/gi, "nam du"],
+      [/\bkien hai\b/gi, "kiên hải"],
+      [/\bba ria\b/gi, "bà rịa"],
+      [/\bbinh thuan\b/gi, "bình thuận"],
+      [/\bninh thuan\b/gi, "ninh thuận"],
+      [/\bcam ranh\b/gi, "cam ranh"],
+      [/\bnha trang\b/gi, "nha trang"],
+      [/\bphu quoc\b/gi, "phú quốc"],
+      [/\bcan tho\b/gi, "cần thơ"],
+      [/\btran de\b/gi, "trần đề"]
+    ];
+
+    function fixOcrCoordTokenEN(token, isLon) {
+      let s = token.trim().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/º/g, "°");
+      if (!s.includes("°")) {
+        if (isLon) {
+          s = s.replace(/^(\d{3})0(\d{2}')/, "$1°$2");
+        } else {
+          s = s.replace(/^(\d{2})0(\d{2}')/, "$1°$2");
+        }
+      }
+      return s;
+    }
+
+    function spellDigitsSpaced(str) {
+      return str.split("").join(" ");
+    }
+
+    function spellDecimalEN(numStr) {
+      const norm = numStr.replace(",", ".");
+      if (!norm.includes(".")) return spellDigitsSpaced(norm);
+      const [i, d] = norm.split(".");
+      return `${spellDigitsSpaced(i)} decimal ${spellDigitsSpaced(d)}`;
+    }
+
+    function buildCoordTTS_EN(latRaw, lonRaw, datumRaw) {
+      const latClean = fixOcrCoordTokenEN(latRaw, false);
+      const lonClean = fixOcrCoordTokenEN(lonRaw, true);
+
+      const parsePart = (part) => {
+        const m = part.match(/^(\d{2,3})°\s*(\d{2})'\s*(\d{2}(?:[.,]\d+)?)"\s*([NSEW])$/i);
+        if (!m) return part.toLowerCase();
+        const deg = spellDigitsSpaced(m[1]);
+        const min = spellDigitsSpaced(m[2]);
+        const sec = spellDecimalEN(m[3]);
+        const dirMap = { N: "north", S: "south", E: "east", W: "west" };
+        return `${deg} degrees ${min} minutes ${sec} seconds ${dirMap[m[4].toUpperCase()]}`;
+      };
+
+      const latText = "latitude " + parsePart(latClean);
+      const lonText = "longitude " + parsePart(lonClean);
+
+      let datumText = "";
+      if (datumRaw) {
+        const dUp = datumRaw.toUpperCase().replace(/\s+/g, "");
+        if (dUp.includes("VN-2000") || dUp.includes("VN2000")) {
+          datumText = " v n two zero zero zero chart";
+        } else if (dUp.includes("WGS-84") || dUp.includes("WGS84")) {
+          datumText = " w g s 8 4 chart";
+        }
+      }
+      return `${latText}, ${lonText}${datumText}`;
+    }
+
+    function processEnglish() {
+      const raw = document.getElementById("enInput").value.trim();
+      if (!raw) {
+        document.getElementById("enPart1Output").value = "";
+        document.getElementById("enPart2Output").value = "";
+        const badgeEl = document.getElementById("enCoordBadge");
+        badgeEl.textContent = "0 cặp tọa độ";
+        badgeEl.className = "px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800";
+        document.getElementById("enCharCount").textContent = "0 ký tự";
+        return;
+      }
+
+      // Lọc bỏ hoàn toàn "LISTEN FOR"
+      const cleanedRaw = raw.replace(/\bLISTEN FOR\b[:\s-]*/gi, "");
+      const lines = cleanedRaw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      // ================= PHẦN 1: BẢN TIN GỐC CHUẨN HÓA VĂN BẢN =================
+      const part1Lines = lines.map(line => {
+        let l = line;
+        l = l.replace(/([0-9]{2}[°º0][0-9]{2}[’'][0-9]{2}(?:[.,][0-9]+)?[”"]\s*[NS])\s*(?:-|\s)\s*([0-9]{3}[°º0][0-9]{2}[’'][0-9]{2}(?:[.,][0-9]+)?[”"]\s*[EW])/gi, (_, lat, lon) => {
+          return `${fixOcrCoordTokenEN(lat, false)} - ${fixOcrCoordTokenEN(lon, true)}`;
+        });
+        l = l.replace(/[’′]/g, "'").replace(/[”″]/g, '"');
+        return l.toLowerCase();
+      });
+
+      const part1Text = part1Lines.join("\n");
+      document.getElementById("enPart1Output").value = part1Text;
+
+      // ================= PHẦN 2: SCRIPT TTS TIẾNG ANH (XUỐNG DÒNG TÁCH MỤC) =================
+      const coordRe = /([0-9]{2}[°º0][0-9]{2}[’'][0-9]{2}(?:[.,][0-9]+)?[”"]\s*[NS])\s*(?:-|\s)\s*([0-9]{3}[°º0][0-9]{2}[’'][0-9]{2}(?:[.,][0-9]+)?[”"]\s*[EW])(?:\s*\(([^)]+)\))?/i;
+
+      const ttsSegments = [];
+      let coordSequenceTTS = [];
+      let pendingPointPrefix = "";
+
+      function flushEnglishCoords() {
+        if (coordSequenceTTS.length === 0) return;
+        const firstPass = coordSequenceTTS.join("\n");
+        const secondPass = coordSequenceTTS.join("\n");
+        ttsSegments.push(`${firstPass}\n\nsay again positions :\n${secondPass}`);
+        coordSequenceTTS = [];
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (/^(?:POINT\s+)?[A-Z]\d+:?$/i.test(line)) {
+          const m = line.match(/^(?:POINT\s+)?([A-Z])(\d+):?$/i);
+          pendingPointPrefix = `point ${m[1].toLowerCase()} ${spellDigitsSpaced(m[2])} `;
+          continue;
+        }
+
+        const cm = line.match(coordRe);
+        if (cm) {
+          const singleCoord = buildCoordTTS_EN(cm[1], cm[2], cm[3] || "");
+          coordSequenceTTS.push((pendingPointPrefix + singleCoord).trim());
+          pendingPointPrefix = "";
+          continue;
+        } else {
+          flushEnglishCoords();
+          pendingPointPrefix = "";
+        }
+
+        let t = line;
+        t = t.replace(/^(\d+)\s*\.\s*\/?\s*/, "$1, ");
+        t = t.replace(/^-\s*/, "");
+
+        // Giờ UTC: 0100UTC -> zero one zero zero coordinates universal time
+        t = t.replace(/\b(\d{4})\s*UTC\b/gi, (_, hhmm) => {
+          const spoken = hhmm.split("").map(d => (d === "0" ? "zero" : d)).join(" ");
+          return `${spoken} coordinates universal time`;
+        });
+
+        // Ngày tháng: 26 SEP 2026 -> 2 6 september 2 0 2 6
+        t = t.replace(/\b(\d{1,2})\s+(JAN|JANUARY|FEB|FEBRUARY|MAR|MARCH|APR|APRIL|MAY|JUN|JUNE|JUL|JULY|AUG|AUGUST|SEP|SEPT|SEPTEMBER|OCT|OCTOBER|NOV|NOVEMBER|DEC|DECEMBER)\s+(\d{4})\b/gi, (_, d, mon, y) => {
+          const monthWord = EN_MONTHS[mon.toUpperCase()] || mon.toLowerCase();
+          return `${spellDigitsSpaced(d)} ${monthWord} ${spellDigitsSpaced(y)}`;
+        });
+
+        // Số điện thoại có dấu gạch chéo "/" -> "or"
+        t = t.replace(/\b(0\d{2,3}(?:\.\d{3}){2})\s*\/\s*(0\d{2,3}(?:\.\d{3}){2})\b/g, (_, p1, p2) => {
+          return `${spellDigitsSpaced(p1.replace(/\./g, ""))} or ${spellDigitsSpaced(p2.replace(/\./g, ""))}`;
+        });
+        t = t.replace(/\b(0\d{2,3}(?:\.\d{3}){2})\b/g, (_, p1) => {
+          return spellDigitsSpaced(p1.replace(/\./g, ""));
+        });
+
+        // Kích thước / khoảng cách thập phân: 79.8M -> 7 9 decimal 8 meters
+        t = t.replace(/\b(\d+(?:[.,]\d+)?)\s*M\b/gi, (_, num) => `${spellDecimalEN(num)} meters`);
+        t = t.replace(/\b(\d+(?:[.,]\d+)?)\s*KM\b/gi, (_, num) => `${spellDecimalEN(num)} kilometers`);
+
+        // Mã khu vực, số hiệu tàu, viết tắt
+        t = t.replace(/\bVHF\b/gi, "v h f");
+        t = t.replace(/\bVTS\b/gi, "v t s");
+        t = t.replace(/\bMMSI\b/gi, "m m s i");
+        t = t.replace(/\bCHANNEL\s+(\d{2})\b/gi, (_, ch) => `channel ${spellDigitsSpaced(ch)}`);
+        t = t.replace(/\b([A-Z]{1,4})-(\d{2,6})\b/gi, (_, p, n) => `${p.toLowerCase().split("").join(" ")} ${spellDigitsSpaced(n)}`);
+        t = t.replace(/\b([A-Z]{2,3})(\d+)\b/gi, (_, p, n) => `${p.toLowerCase().split("").join(" ")} ${spellDigitsSpaced(n)}`);
+        t = t.replace(/\b([A-Z])(\d)\b/g, (_, l, d) => `${l.toLowerCase()} ${spellDigitsSpaced(d)}`);
+
+        // Giữ dấu tiếng Việt chuẩn cho địa danh Việt Nam
+        for (const [regex, replacement] of VN_PLACE_DIACRITICS) {
+          t = t.replace(regex, replacement);
+        }
+
+        t = t.toLowerCase().replace(/[.;:]+$/, "").trim();
+        if (t) ttsSegments.push(t);
+      }
+
+      flushEnglishCoords();
+
+      // Nối xuống dòng tách mục rõ ràng, kết thúc bằng dòng "out"
+      let part2Text = ttsSegments.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      if (!part2Text.endsWith(".")) part2Text += ".";
+      part2Text += "\nout";
+
+      document.getElementById("enPart2Output").value = part2Text;
+      document.getElementById("enCharCount").textContent = `${part2Text.length} ký tự`;
+
+      const totalVn = (raw.match(/VN\s*-?\s*2000/gi) || []).length;
+      const totalWgs = (raw.match(/WGS\s*-?\s*84/gi) || []).length;
+      const totalPairs = Math.max(totalVn, totalWgs);
+      const badgeEl = document.getElementById("enCoordBadge");
+      badgeEl.textContent = `${totalPairs} cặp tọa độ (say again positions)`;
+      badgeEl.className = totalPairs > 0
+        ? "px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800"
+        : "px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800";
+    }
+
+    // =========================================================================
+    // 4. KẾT NỐI VBEE AIVOICE API NGẦM + FALLBACK WEB SPEECH API
+    // =========================================================================
+    async function synthesizeVbee(lang) {
+      const textEl = document.getElementById(lang === "vi" ? "viOutput" : "enPart2Output");
+      const btnEl = document.getElementById(lang === "vi" ? "btnSpeakVI" : "btnSpeakEN");
+      const wrapEl = document.getElementById(lang === "vi" ? "audioWrapVI" : "audioWrapEN");
+      const playerEl = document.getElementById(lang === "vi" ? "audioPlayerVI" : "audioPlayerEN");
+      const dlEl = document.getElementById(lang === "vi" ? "downloadVI" : "downloadEN");
+
+      const text = textEl.value.trim();
+      if (!text) {
+        showToast("Chưa có Script TTS để tổng hợp giọng đọc!", "warning");
+        return;
+      }
+
+      const originalLabel = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = "⏳ Đang tạo âm thanh Vbee...";
+
+      try {
+        const payload = {
+          app_id: VBEE_CONFIG.appId,
+          response_type: "indirect",
+          callback_url: "https://vishipel.vn/vbee-callback",
+          input_text: text,
+          voice_code: VBEE_CONFIG.voices[lang],
+          audio_type: VBEE_CONFIG.audioFormat,
+          speed_rate: VBEE_CONFIG.speedRate
+        };
+
+        const res = await fetch(VBEE_CONFIG.endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${VBEE_CONFIG.token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        const audioUrl = data?.result?.audio_link || data?.audio_link || data?.url;
+
+        if (audioUrl) {
+          playerEl.src = audioUrl;
+          wrapEl.classList.remove("hidden");
+          dlEl.href = audioUrl;
+          dlEl.classList.remove("hidden");
+          dlEl.classList.add("inline-flex");
+          playerEl.play().catch(() => {});
+          showToast("Đã tạo âm thanh Vbee AIVoice thành công!", "success");
+        } else {
+          throw new Error(data?.message || "Không nhận được liên kết âm thanh từ Vbee API");
+        }
+      } catch (err) {
+        console.warn("Vbee API fallback:", err);
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const cleanSpeech = text.replace(/<[^>]+>/g, " ");
+          const utter = new SpeechSynthesisUtterance(cleanSpeech);
+          utter.lang = lang === "vi" ? "vi-VN" : "en-GB";
+          window.speechSynthesis.speak(utter);
+          showToast("Đang phát thử bằng giọng đọc trình duyệt (Chế độ Offline)!", "info");
+        } else {
+          showToast("Lỗi kết nối Vbee API: " + err.message, "error");
+        }
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = originalLabel;
+      }
+    }
+
+    // =========================================================================
+    // DỮ LIỆU MẪU KHỞI ĐẦU CHUẨN NGHIỆP VỤ ĐÀI TTDH VŨNG TÀU
+    // =========================================================================
+    function loadSampleVI(type) {
+      document.getElementById("viPrioritySelect").value = type === "ais" ? "normal" : "high";
+      const samples = {
+        ship: `CẢNH BÁO HÀNH HẢI
+VÙNG BIỂN: VÙNG NƯỚC CẢNG BIỂN THUỘC QUẢN LÝ CỦA CẢNG VỤ HÀNG HẢI THÀNH PHỐ HỒ CHÍ MINH.
+TÊN LUỒNG: LUỒNG HÀNG HẢI SOÀI RẠP.
+CHƯỚNG NGẠI VẬT NGUY HIỂM LÀ TÀU TẤN LỘC 68, SỐ HIỆU NĐ-4181, QUỐC TỊCH: VIỆT NAM, CHIỀU DÀI: 79,8M, CHIỀU RỘNG: 13,46M BỊ CHÌM TRÊN SÔNG SOÀI RẠP TẠI VỊ TRÍ CÓ TỌA ĐỘ KHOẢNG:
+10°31’57,67”N 106°44’23,58”E (VN - 2000)
+10°31’54,00”N 106°44’30,00”E (WGS - 84)
+VỊ TRÍ TÀU BỊ CHÌM NẰM NGOÀI PHẠM VI LUỒNG HÀNG HẢI SOÀI RẠP, CÁCH PHAO BÁO HIỆU HÀNG HẢI SỐ 38 KHOẢNG 154M VỀ PHÍA HẠ LƯU.
+TÀU THUYỀN HOẠT ĐỘNG, HÀNH TRÌNH QUA KHU VỰC TĂNG CƯỜNG CÔNG TÁC CẢNH GIỚI, GIỮ KHOẢNG CÁCH AN TOÀN VỚI KHU VỰC TÀU CHÌM VÀ GIỮ LIÊN LẠC VỚI TRUNG TÂM VTS (KÊNH LIÊN LẠC VHF: KÊNH 16, KÊNH LÀM VIỆC: KÊNH 09, SỐ ĐIỆN THOẠI: 0938.882.697/ 0283.771.9174) ĐỂ ĐƯỢC HƯỚNG DẪN, KHUYẾN CÁO AN TOÀN.
+BẢN TIN DO CẢNG VỤ HÀNG HẢI THÀNH PHỐ HỒ CHÍ MINH CUNG CẤP`,
+        firing: `CẢNH BÁO HÀNH HẢI
+QUÂN CHỦNG HẢI QUÂN TỔ CHỨC BẮN ĐẠN THẬT TRÊN VÙNG BIỂN TỈNH KHÁNH HÒA, LÂM ĐỒNG NHƯ SAU:
+1./ VỊ TRÍ: KHU VỰC THAO TRƯỜNG BẮN BIỂN TB5.
+2./ PHẠM VI: ĐƯỢC GIỚI HẠN BỞI CÁC ĐIỂM A1, A2, A3, A4, CÓ TỌA ĐỘ ĐỊA LÝ NHƯ SAU:
+ĐIỂM A1
+12015’04”N 109011’54”E (VN - 2000)
+12015’00”N 109012’00”E (WGS - 84)
+ĐIỂM A2
+12015’04”N 110013’54”E (VN - 2000)
+12015’00”N 110014’00”E (WGS - 84)
+ĐIỂM A3
+11003’04”N 110013’54”E (VN - 2000)
+11003’00”N 110014’00”E (WGS - 84)
+ĐIỂM A4
+11003’04”N 109011’54”E (VN - 2000)
+11003’00”N 109012’00”E (WGS - 84)
+3./ THỜI GIAN BẮN ĐẠN THẬT
+- CHÍNH THỨC: TỪ 08H00 ĐẾN 10H00 NGÀY 26/9/2026.
+- DỰ BỊ: TỪ 08H00 ĐẾN 10H00 NGÀY 27/9/2026.
+CÁC TÀU THUYỀN, PHƯƠNG TIỆN THỦY HOẠT ĐỘNG TRÊN BIỂN KHÔNG ĐƯỢC ĐI VÀO TRONG KHU VỰC CÓ TỌA ĐỘ NÓI TRÊN TRONG THỜI GIAN BẮN ĐẠN THẬT TRÊN BIỂN ĐỂ ĐẢM BẢO AN TOÀN HÀNG HẢI.
+BẢN TIN DO QUÂN CHỦNG HẢI QUÂN CUNG CẤP`,
+        ais: `CẢNH BÁO HÀNH HẢI
+VÙNG BIỂN: TỈNH CÀ MAU.
+THIẾT LẬP CÁC BÁO HIỆU HÀNG HẢI AIS TẠI VỊ TRÍ CÓ TỌA ĐỘ ĐỊA LÝ NHƯ SAU:
+PHAO AIS-4
+09042’52,84”N 106008’39,06”E (VN - 2000)
+09042’49,19”N 106008’45,48”E (WGS - 84)
+PHAO MS06-5
+09°42’42,74”N 106°08’27,30”E (VN - 2000)
+09°42’39,09”N 106°08’33,71”E (WGS - 84)
+TÀU THUYỀN HÀNH TRÌNH QUA KHU VỰC TĂNG CƯỜNG CẢNH GIỚI ĐỂ ĐẢM BẢO AN TOÀN HÀNG HẢI.
+BẢN TIN DO TỔNG CÔNG TY BẢO ĐẢM AN TOÀN HÀNG HẢI MIỀN NAM CUNG CẤP`
+      };
+      document.getElementById("viInput").value = samples[type] || "";
+      processVietnamese();
+    }
+
+    function loadSampleEN(type) {
+      const samples = {
+        firing: `NAVIGATIONAL WARNING
+VIETNAM PEOPLE'S NAVY WILL CONDUCT LIVE FIRING PRACTICE IN THE SEA AREA OFF KHANH HOA, LAM DONG PROVINCES AS FOLLOWS:
+1. LOCATION: SEA FIRING RANGE TB5.
+2. AREA: BOUNDED BY POINTS A1, A2, A3, A4 WITH GEOGRAPHICAL COORDINATES AS FOLLOWS:
+POINT A1
+12015’04”N 109011’54”E (VN - 2000)
+12015’00”N 109012’00”E (WGS - 84)
+POINT A2
+12015’04”N 110013’54”E (VN - 2000)
+12015’00”N 110014’00”E (WGS - 84)
+POINT A3
+11003’04”N 110013’54”E (VN - 2000)
+11003’00”N 110014’00”E (WGS - 84)
+POINT A4
+11003’04”N 109011’54”E (VN - 2000)
+11003’00”N 109012’00”E (WGS - 84)
+3. LIVE FIRING TIME:
+- OFFICIAL: FROM 0100UTC TO 0300UTC ON 26 SEP 2026.
+- RESERVE: FROM 0100UTC TO 0300UTC ON 27 SEP 2026.
+ALL VESSELS OPERATING IN THE VICINITY ARE REQUESTED TO KEEP CLEAR OF THE ABOVE MENTIONED AREA DURING THE LIVE FIRING TIME FOR MARITIME SAFETY.
+ISSUED BY VIETNAM PEOPLE'S NAVY.`,
+        ship: `NAVIGATIONAL WARNING
+SEA AREA: SEAPORT WATERS UNDER THE MANAGEMENT OF MARITIME ADMINISTRATION OF HO CHI MINH CITY.
+CHANNEL NAME: SOAI RAP MARITIME CHANNEL.
+DANGEROUS OBSTACLE IS VESSEL TAN LOC 68, CALL SIGN ND-4181, NATIONALITY: VIETNAM, LENGTH: 79.8M, BREADTH: 13.46M SUNK ON SOAI RAP RIVER AT APPROXIMATE POSITION:
+10°31’57.67”N 106°44’23.58”E (VN - 2000)
+10°31’54.00”N 106°44’30.00”E (WGS - 84)
+ALL VESSELS OPERATING IN THE VICINITY ARE ADVISED TO KEEP SHARP LOOKOUT, KEEP SAFE DISTANCE AND CONTACT VTS CENTER ON VHF CHANNEL 16, WORKING CHANNEL 09, TEL: 0938.882.697/ 0283.771.9174 FOR SAFETY GUIDANCE.
+ISSUED BY MARITIME ADMINISTRATION OF HO CHI MINH CITY.`
+      };
+      document.getElementById("enInput").value = samples[type] || "";
+      processEnglish();
+    }
+
+    function processAll() {
+      processVietnamese();
+      processEnglish();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSampleVI("ship");
+      loadSampleEN("firing");
+    });
+  </script>
+</body>
+</html>
