@@ -120,7 +120,7 @@
         <div class="flex items-center gap-2.5">
           <span class="bg-[#16325c] text-white text-xs font-extrabold px-2 py-1 rounded-md tracking-wider">VI</span>
           <h2 class="text-sm sm:text-base font-extrabold text-[#16325c]">
-            CỘT TRÁI — BẢN TIN NAV TIẾNG VIỆT (TTS)
+            Ngôn ngữ : Tiếng Việt
           </h2>
         </div>
         <button
@@ -132,24 +132,12 @@
         </button>
       </div>
 
-      <!-- Các nút nạp nhanh mẫu thử Tiếng Việt -->
-      <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap gap-2">
-        <button type="button" onclick="loadSampleVI('ship')" class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-200 transition cursor-pointer">
-          Tàu chìm Soài Rạp
-        </button>
-        <button type="button" onclick="loadSampleVI('firing')" class="px-3 py-1 text-xs font-semibold rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 transition cursor-pointer">
-          Bắn đạn thật TB5
-        </button>
-        <button type="button" onclick="loadSampleVI('ais')" class="px-3 py-1 text-xs font-semibold rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200 transition cursor-pointer">
-          Báo hiệu AIS
-        </button>
-      </div>
 
       <div class="p-4 space-y-4">
         <!-- Chọn cấp độ bản tin phát sóng -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
           <label for="viPrioritySelect" class="block text-xs font-extrabold text-[#16325c] uppercase tracking-wide mb-1.5">
-            CẤP ĐỘ BẢN TIN PHÁT SÓNG:
+            Cấp độ phát sóng:
           </label>
           <select id="viPrioritySelect" onchange="processVietnamese()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer">
             <option value="high" selected>Cấp độ Quan trọng (Sự cố / Bắn đạn thật — lặp 3 lần mở đầu &amp; nhắc lại)</option>
@@ -161,7 +149,7 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
           <div class="flex items-center justify-between mb-2">
             <label for="viInput" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
-              1. VĂN BẢN GỐC TIẾNG VIỆT (BM02 / WORD / PDF)
+              1. Bản tin gốc (Tiếng Việt)
             </label>
             <button type="button" onclick="clearVI()" class="text-xs font-semibold text-slate-500 hover:text-red-600 cursor-pointer">
               Xóa trắng
@@ -180,7 +168,7 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
           <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
             <label for="viOutput" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
-              2. SCRIPT TTS TIẾNG VIỆT (ĐÃ CHUẨN HÓA VBEE)
+              2. Script TTS (Chuẩn Vbee)
             </label>
             <span id="viCoordBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800">
               0 cặp tọa độ
@@ -226,6 +214,16 @@
           <div id="audioWrapVI" class="hidden mt-3 p-2.5 bg-white border border-slate-300 rounded-lg">
             <audio id="audioPlayerVI" controls class="w-full h-9"></audio>
           </div>
+          <div id="vbeeStatusVI" class="mt-2 text-xs font-semibold text-[#16325c]"></div>
+          <details class="mt-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs">
+            <summary class="cursor-pointer font-bold text-[#16325c] select-none">⚙️ Cấu hình Vbee API — Tiếng Việt (Đã nạp cứng)</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+              <div><label class="block text-[11px] font-semibold text-slate-500">App ID</label><input type="text" id="viAppId" value="122698c8-3004-4bd7-899d-d1809ee013c2" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-500">Access Token</label><input type="password" id="viToken" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-500">Mã giọng VI</label><input type="text" id="viVoiceCode" value="sg_female_tuongvy_call_44k-fhg" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-500">Tốc độ</label><select id="viSpeed" class="w-full px-2 py-1 border border-slate-300 rounded text-xs"><option value="0.9">0.9</option><option value="0.95">0.95</option><option value="1.0" selected>1.0 (Chuẩn)</option><option value="1.05">1.05</option></select></div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -236,7 +234,7 @@
         <div class="flex items-center gap-2.5">
           <span class="bg-blue-700 text-white text-xs font-extrabold px-2 py-1 rounded-md tracking-wider">EN</span>
           <h2 class="text-sm sm:text-base font-extrabold text-[#16325c]">
-            CỘT PHẢI — BẢN TIN NAV TIẾNG ANH (NAVIGATIONAL WARNING)
+            Ngôn ngữ : Tiếng Anh
           </h2>
         </div>
         <button
@@ -248,22 +246,13 @@
         </button>
       </div>
 
-      <!-- Các nút nạp nhanh mẫu thử Tiếng Anh -->
-      <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap gap-2">
-        <button type="button" onclick="loadSampleEN('firing')" class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-200 transition cursor-pointer">
-          Bắn đạn thật Khánh Hòa - Lâm Đồng
-        </button>
-        <button type="button" onclick="loadSampleEN('ship')" class="px-3 py-1 text-xs font-semibold rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 transition cursor-pointer">
-          Tàu chìm Soài Rạp
-        </button>
-      </div>
 
       <div class="p-4 space-y-4">
         <!-- Ô nhập văn bản gốc tiếng Anh -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
           <div class="flex items-center justify-between mb-2">
             <label for="enInput" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
-              1. VĂN BẢN GỐC TIẾNG ANH (NAVIGATIONAL WARNING)
+              1. Bản tin gốc (Tiếng Anh)
             </label>
             <button type="button" onclick="clearEN()" class="text-xs font-semibold text-slate-500 hover:text-red-600 cursor-pointer">
               Xóa trắng
@@ -282,7 +271,7 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
           <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
             <label for="enPart1Output" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
-              2. PHẦN 1: BẢN TIN GỐC (CHUẨN HÓA VĂN BẢN — CHỮ THƯỜNG, SỬA LỖI KÝ HIỆU)
+              2. Phần 1: Chuẩn hóa văn bản
             </label>
             <button
               type="button"
@@ -304,7 +293,7 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
           <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
             <label for="enPart2Output" class="text-xs font-extrabold text-[#16325c] uppercase tracking-wide">
-              3. PHẦN 2: SCRIPT TTS TIẾNG ANH (ĐỊNH DẠNG XUỐNG DÒNG TÁCH MỤC, KẾT THÚC BẰNG "OUT")
+              3. Phần 2: Script TTS (Kết thúc "Out")
             </label>
             <span id="enCoordBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-800">
               0 cặp tọa độ
@@ -350,6 +339,16 @@
           <div id="audioWrapEN" class="hidden mt-3 p-2.5 bg-white border border-slate-300 rounded-lg">
             <audio id="audioPlayerEN" controls class="w-full h-9"></audio>
           </div>
+          <div id="vbeeStatusEN" class="mt-2 text-xs font-semibold text-blue-700"></div>
+          <details class="mt-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs">
+            <summary class="cursor-pointer font-bold text-blue-700 select-none">⚙️ Cấu hình Vbee API — Tiếng Anh (Đã nạp cứng)</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+              <div><label class="block text-[11px] font-semibold text-slate-500">App ID</label><input type="text" id="enAppId" value="122698c8-3004-4bd7-899d-d1809ee013c2" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-500">Access Token</label><input type="password" id="enToken" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-500">Mã giọng EN</label><input type="text" id="enVoiceCode" value="en-GB-Standard-N" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-500">Tốc độ</label><select id="enSpeed" class="w-full px-2 py-1 border border-slate-300 rounded text-xs"><option value="0.9">0.9</option><option value="0.95">0.95</option><option value="1.0" selected>1.0 (Chuẩn)</option><option value="1.05">1.05</option></select></div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -401,8 +400,8 @@
     // =========================================================================
     const VBEE_CONFIG = Object.freeze({
       endpoint: "https://vbee.vn/api/v1/tts",
-      appId: "b84f1f40-62a5-4d91-9e12-vishipel0001",
-      token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.vishipel_vungtau_tts_token_2026",
+      appId: "122698c8-3004-4bd7-899d-d1809ee013c2",
+      token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc",
       voices: {
         vi: "sg_female_tuongvy_call_44k-fhg",
         en: "en-GB-Standard-N"
@@ -1202,68 +1201,115 @@
     // 4. KẾT NỐI VBEE AIVOICE API NGẦM + FALLBACK WEB SPEECH API
     // =========================================================================
     async function synthesizeVbee(lang) {
-      const textEl = document.getElementById(lang === "vi" ? "viOutput" : "enPart2Output");
-      const btnEl = document.getElementById(lang === "vi" ? "btnSpeakVI" : "btnSpeakEN");
-      const wrapEl = document.getElementById(lang === "vi" ? "audioWrapVI" : "audioWrapEN");
-      const playerEl = document.getElementById(lang === "vi" ? "audioPlayerVI" : "audioPlayerEN");
-      const dlEl = document.getElementById(lang === "vi" ? "downloadVI" : "downloadEN");
+      const isVi = lang === "vi";
+      const textEl = document.getElementById(isVi ? "viOutput" : "enPart2Output");
+      const btnEl = document.getElementById(isVi ? "btnSpeakVI" : "btnSpeakEN");
+      const wrapEl = document.getElementById(isVi ? "audioWrapVI" : "audioWrapEN");
+      const playerEl = document.getElementById(isVi ? "audioPlayerVI" : "audioPlayerEN");
+      const dlEl = document.getElementById(isVi ? "downloadVI" : "downloadEN");
+      const stEl = document.getElementById(isVi ? "vbeeStatusVI" : "vbeeStatusEN");
 
-      const text = textEl.value.trim();
+      const text = (textEl?.value || "").trim();
       if (!text) {
         showToast("Chưa có Script TTS để tổng hợp giọng đọc!", "warning");
         return;
       }
 
+      const appId = (document.getElementById(isVi ? "viAppId" : "enAppId")?.value || VBEE_CONFIG.appId).trim();
+      const token = (document.getElementById(isVi ? "viToken" : "enToken")?.value || VBEE_CONFIG.token).trim().replace(/^Bearer\s+/i, "");
+      const voiceCode = (document.getElementById(isVi ? "viVoiceCode" : "enVoiceCode")?.value || VBEE_CONFIG.voices[lang]).trim();
+      const speedRate = parseFloat(document.getElementById(isVi ? "viSpeed" : "enSpeed")?.value || "1.0") || 1.0;
+
+      const setSt = (msg, cls = "text-[#16325c]") => {
+        if (!stEl) return;
+        stEl.className = `mt-2 text-xs font-semibold ${cls}`;
+        stEl.innerHTML = msg;
+      };
+
       const originalLabel = btnEl.textContent;
       btnEl.disabled = true;
-      btnEl.textContent = "⏳ Đang tạo âm thanh Vbee...";
+      btnEl.textContent = "⏳ Đang gửi Vbee API...";
+      setSt("⏳ Đang gửi yêu cầu tạo giọng đọc sang Vbee...", "text-blue-700");
 
       try {
-        const payload = {
-          app_id: VBEE_CONFIG.appId,
-          response_type: "indirect",
-          callback_url: "https://vishipel.vn/vbee-callback",
-          input_text: text,
-          voice_code: VBEE_CONFIG.voices[lang],
-          audio_type: VBEE_CONFIG.audioFormat,
-          speed_rate: VBEE_CONFIG.speedRate
-        };
-
-        const res = await fetch(VBEE_CONFIG.endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${VBEE_CONFIG.token}`
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const data = await res.json();
-        const audioUrl = data?.result?.audio_link || data?.audio_link || data?.url;
-
-        if (audioUrl) {
-          playerEl.src = audioUrl;
-          wrapEl.classList.remove("hidden");
-          dlEl.href = audioUrl;
-          dlEl.classList.remove("hidden");
-          dlEl.classList.add("inline-flex");
-          playerEl.play().catch(() => {});
-          showToast("Đã tạo âm thanh Vbee AIVoice thành công!", "success");
-        } else {
-          throw new Error(data?.message || "Không nhận được liên kết âm thanh từ Vbee API");
+        let requestId = "";
+        let directAudioUrl = "";
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          const res = await fetch(VBEE_CONFIG.endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              app_id: appId,
+              response_type: "indirect",
+              callback_url: "https://vbee.vn/callback",
+              input_text: text,
+              voice_code: voiceCode,
+              audio_type: VBEE_CONFIG.audioFormat,
+              bitrate: 128,
+              speed_rate: speedRate
+            })
+          });
+          let data = {};
+          try { data = await res.json(); } catch (_) {}
+          directAudioUrl = data?.result?.audio_link || data?.audio_link || data?.url || "";
+          requestId = data?.result?.request_id || "";
+          if (res.ok && (directAudioUrl || requestId)) break;
+          if ((res.status >= 500 || res.status === 429) && attempt < 3) {
+            setSt(`⏳ Vbee đang bận (${res.status}), thử lại lần ${attempt}/3...`, "text-amber-700");
+            await new Promise(r => setTimeout(r, 1500 * attempt));
+            continue;
+          }
+          throw new Error(data?.message || data?.error_message || `HTTP ${res.status}`);
         }
+
+        let finalAudioUrl = directAudioUrl;
+        if (!finalAudioUrl && requestId) {
+          btnEl.textContent = "⏳ Vbee đang tổng hợp...";
+          setSt("⏳ Vbee đang tổng hợp âm thanh (chờ tối đa 150 giây)...", "text-blue-700");
+          let netErr = 0;
+          for (let i = 0; i < 60; i++) {
+            await new Promise(r => setTimeout(r, 2500));
+            try {
+              const chk = await fetch(`${VBEE_CONFIG.endpoint}/${requestId}`, {
+                headers: { "Authorization": `Bearer ${token}` }
+              });
+              if (!chk.ok) {
+                if (chk.status >= 500 || chk.status === 429) { netErr++; continue; }
+                throw new Error(`HTTP ${chk.status}`);
+              }
+              netErr = 0;
+              const chkData = await chk.json();
+              const st = chkData?.result?.status;
+              if (st === "SUCCESS" && chkData?.result?.audio_link) {
+                finalAudioUrl = chkData.result.audio_link;
+                break;
+              }
+              if (st === "FAILURE" || st === "ERROR") {
+                throw new Error(chkData?.result?.error_message || "Vbee xử lý giọng đọc thất bại.");
+              }
+            } catch (pollErr) {
+              if (String(pollErr?.message || "").startsWith("HTTP ")) throw pollErr;
+              netErr++;
+              if (netErr >= 5) throw pollErr;
+            }
+          }
+        }
+
+        if (!finalAudioUrl) throw new Error("Chưa nhận được liên kết MP3 từ Vbee API.");
+        playerEl.src = finalAudioUrl;
+        wrapEl.classList.remove("hidden");
+        dlEl.href = finalAudioUrl;
+        dlEl.classList.remove("hidden");
+        dlEl.classList.add("inline-flex");
+        playerEl.play().catch(() => {});
+        setSt("✅ Tạo file MP3 Vbee thành công!", "text-emerald-700");
+        showToast("Đã tạo âm thanh Vbee AIVoice thành công!", "success");
       } catch (err) {
-        console.warn("Vbee API fallback:", err);
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const cleanSpeech = text.replace(/<[^>]+>/g, " ");
-          const utter = new SpeechSynthesisUtterance(cleanSpeech);
-          utter.lang = lang === "vi" ? "vi-VN" : "en-GB";
-          window.speechSynthesis.speak(utter);
-          showToast("Đang phát thử bằng giọng đọc trình duyệt (Chế độ Offline)!", "info");
-        } else {
-          showToast("Lỗi kết nối Vbee API: " + err.message, "error");
-        }
+        setSt(`❌ Lỗi Vbee API: ${err?.message || err}`, "text-red-600");
+        showToast("Lỗi kết nối Vbee API: " + (err?.message || err), "error");
       } finally {
         btnEl.disabled = false;
         btnEl.textContent = originalLabel;
@@ -1364,8 +1410,7 @@ ISSUED BY MARITIME ADMINISTRATION OF HO CHI MINH CITY.`
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      loadSampleVI("ship");
-      loadSampleEN("firing");
+      // Khởi tạo khung sạch sẵn sàng nạp BM02 hoặc dán bản tin NAV
     });
   </script>
 </body>
