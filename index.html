@@ -107,6 +107,100 @@
         >
           <span>📋 Dán nhanh toàn bộ BM02</span>
         </button>
+        <button
+          type="button"
+          onclick="toggleDictPanel()"
+          id="btnToggleDict"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition cursor-pointer"
+        >
+          <span>📖 Từ điển cách đọc</span>
+          <span id="dictCountBadge" class="px-1.5 py-0.5 text-[11px] font-extrabold rounded-full bg-amber-600 text-white">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL QUẢN LÝ TỪ ĐIỂN CÁCH ĐỌC TÙY CHỈNH -->
+    <div id="customDictPanel" class="hidden mt-3 bg-white border border-amber-300 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-4 py-3 bg-amber-50/80 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📖</span>
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-[#16325c]">TỪ ĐIỂN CÁCH ĐỌC BẢN TIN (TÙY CHỈNH &amp; MỞ RỘNG)</h3>
+            <p class="text-[11px] text-slate-600">Tự động áp dụng khi chuẩn hóa TTS. Hỗ trợ ký hiệu kỹ thuật (Lmax, Bmax, (D), (d)...), thuật ngữ hàng hải mới phát sinh.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="exportCustomDict()" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 cursor-pointer">💾 Xuất JSON</button>
+          <input type="file" id="dictImportInput" accept=".json" class="hidden" onchange="importCustomDict(event)" />
+          <button type="button" onclick="document.getElementById('dictImportInput').click()" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 cursor-pointer">📥 Nhập JSON</button>
+          <button type="button" onclick="resetCustomDictDefaults()" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white hover:bg-red-50 text-red-700 border border-red-200 cursor-pointer">↺ Mặc định</button>
+          <button type="button" onclick="toggleDictPanel()" class="px-2.5 py-1 text-xs font-bold rounded-md bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer">✕ Đóng</button>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <!-- Form thêm / sửa quy tắc -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <input type="hidden" id="dictEditId" value="" />
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Ngôn ngữ</label>
+            <select id="dictLangInput" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <option value="vi">Tiếng Việt (VI)</option>
+              <option value="en">Tiếng Anh (EN)</option>
+              <option value="both">Cả 2 (VI &amp; EN)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Ký hiệu / Từ gốc</label>
+            <input type="text" id="dictPatternInput" placeholder="VD: Lmax, (D), (d), DWT..." class="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Cách đọc TTS</label>
+            <input type="text" id="dictReadInput" placeholder="VD: chiều dài lớn nhất" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Ghi chú (tùy chọn)</label>
+            <input type="text" id="dictNoteInput" placeholder="Giải thích ngắn..." class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div class="sm:col-span-2 flex flex-col gap-1.5">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="dictCaseInput" class="rounded border-slate-300" />
+              <span>Phân biệt HOA/thường</span>
+            </label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="saveDictRule()" id="btnSaveDictRule" class="flex-1 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#16325c] hover:bg-[#1e4276] text-white cursor-pointer">+ Lưu quy tắc</button>
+              <button type="button" onclick="cancelEditDictRule()" id="btnCancelDictEdit" class="hidden px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer">Hủy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bộ lọc nhanh -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="font-semibold text-slate-500">Lọc:</span>
+            <button type="button" onclick="setDictFilter('all')" id="dictFilterAll" class="px-2.5 py-1 rounded-md font-bold bg-[#16325c] text-white cursor-pointer">Tất cả</button>
+            <button type="button" onclick="setDictFilter('vi')" id="dictFilterVi" class="px-2.5 py-1 rounded-md font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Tiếng Việt</button>
+            <button type="button" onclick="setDictFilter('en')" id="dictFilterEn" class="px-2.5 py-1 rounded-md font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Tiếng Anh</button>
+          </div>
+          <input type="text" id="dictSearchInput" oninput="renderCustomDictTable()" placeholder="🔍 Tìm ký hiệu hoặc cách đọc..." class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg w-56 bg-white" />
+        </div>
+
+        <!-- Bảng danh sách quy tắc -->
+        <div class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-700 sticky top-0">
+              <tr>
+                <th class="px-2.5 py-2 w-10 text-center">Bật</th>
+                <th class="px-2.5 py-2 w-16">Ngôn ngữ</th>
+                <th class="px-2.5 py-2">Ký hiệu / Từ gốc</th>
+                <th class="px-2.5 py-2">Cách đọc TTS</th>
+                <th class="px-2.5 py-2">Ghi chú nghiệp vụ</th>
+                <th class="px-2.5 py-2 w-24 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="customDictTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -215,15 +309,52 @@
             <audio id="audioPlayerVI" controls class="w-full h-9"></audio>
           </div>
           <div id="vbeeStatusVI" class="mt-2 text-xs font-semibold text-[#16325c]"></div>
-          <details class="mt-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs">
-            <summary class="cursor-pointer font-bold text-[#16325c] select-none">⚙️ Cấu hình Vbee API — Tiếng Việt (Đã nạp cứng)</summary>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-              <div><label class="block text-[11px] font-semibold text-slate-500">App ID</label><input type="text" id="viAppId" value="122698c8-3004-4bd7-899d-d1809ee013c2" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
-              <div><label class="block text-[11px] font-semibold text-slate-500">Access Token</label><input type="password" id="viToken" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
-              <div><label class="block text-[11px] font-semibold text-slate-500">Mã giọng VI</label><input type="text" id="viVoiceCode" value="sg_female_tuongvy_call_44k-fhg" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
-              <div><label class="block text-[11px] font-semibold text-slate-500">Tốc độ</label><select id="viSpeed" class="w-full px-2 py-1 border border-slate-300 rounded text-xs"><option value="0.9">0.9</option><option value="0.95">0.95</option><option value="1.0" selected>1.0 (Chuẩn)</option><option value="1.05">1.05</option></select></div>
+          <!-- Thanh chọn nhanh giọng đọc Vbee VI -->
+          <div class="mt-2.5 bg-white border border-slate-200 rounded-lg p-2.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+              <div class="sm:col-span-6">
+                <label for="viVoicePreset" class="block text-[11px] font-bold text-[#16325c] mb-1">🎙️ Chọn giọng đọc Vbee (Tiếng Việt)</label>
+                <select id="viVoicePreset" onchange="onVoicePresetChange('vi')" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs bg-white focus:ring-2 focus:ring-blue-500">
+                  <option value="sg_female_tuongvy_call_44k-fhg">Nữ Miền Nam — Tường Vy (Mặc định)</option>
+                  <option value="hn_female_ngochuyen_full_48k-fhg">Nữ Miền Bắc — Ngọc Huyền</option>
+                  <option value="hn_female_maiphuong_vdts_48k-fhg">Nữ Miền Bắc — Mai Phương</option>
+                  <option value="hn_female_thutrang_phrase_48k-hsmm">Nữ Miền Bắc — Thu Trang</option>
+                  <option value="hn_male_manhdung_news_48k-fhg">Nam Miền Bắc — Mạnh Dũng (Thời sự)</option>
+                  <option value="sg_female_lantrinh_vdts_48k-fhg">Nữ Miền Nam — Lan Trinh</option>
+                  <option value="sg_male_minhhoang_full_48k-fhg">Nam Miền Nam — Minh Hoàng</option>
+                  <option value="hue_female_huonggiang_full_48k-fhg">Nữ Miền Trung — Hương Giang</option>
+                  <option value="__custom__">✏️ Nhập mã giọng Vbee tùy chỉnh...</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label for="viVoiceCode" class="block text-[11px] font-semibold text-slate-500 mb-1">Mã giọng (tự nhập/sửa)</label>
+                <input type="text" id="viVoiceCode" value="sg_female_tuongvy_call_44k-fhg" oninput="onVoiceCodeInput('vi')" class="w-full px-2 py-1.5 border border-slate-300 rounded-md font-mono text-[11px] bg-slate-50 focus:bg-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="viSpeed" class="block text-[11px] font-semibold text-slate-500 mb-1">Tốc độ</label>
+                <select id="viSpeed" onchange="saveVoicePrefs()" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs bg-white">
+                  <option value="0.85">0.85</option>
+                  <option value="0.9">0.90</option>
+                  <option value="0.95">0.95</option>
+                  <option value="1.0" selected>1.00</option>
+                  <option value="1.05">1.05</option>
+                  <option value="1.1">1.10</option>
+                </select>
+              </div>
             </div>
-          </details>
+            <details class="mt-2 pt-2 border-t border-slate-100">
+              <summary class="cursor-pointer font-semibold text-slate-500 hover:text-[#16325c] select-none flex items-center justify-between">
+                <span>⚙️ Cấu hình Vbee API — Tiếng Việt (Đã nạp cứng)</span>
+              </summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                <div><label class="block text-[11px] font-semibold text-slate-500">App ID</label><input type="text" id="viAppId" value="122698c8-3004-4bd7-899d-d1809ee013c2" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-500">Access Token</label><input type="password" id="viToken" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+              </div>
+              <div class="mt-2 text-right">
+                <button type="button" onclick="resetVoicePrefs('vi')" class="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer">↺ Khôi phục giọng mặc định VI</button>
+              </div>
+            </details>
+          </div>
         </div>
       </div>
     </section>
@@ -340,15 +471,53 @@
             <audio id="audioPlayerEN" controls class="w-full h-9"></audio>
           </div>
           <div id="vbeeStatusEN" class="mt-2 text-xs font-semibold text-blue-700"></div>
-          <details class="mt-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs">
-            <summary class="cursor-pointer font-bold text-blue-700 select-none">⚙️ Cấu hình Vbee API — Tiếng Anh (Đã nạp cứng)</summary>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-              <div><label class="block text-[11px] font-semibold text-slate-500">App ID</label><input type="text" id="enAppId" value="122698c8-3004-4bd7-899d-d1809ee013c2" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
-              <div><label class="block text-[11px] font-semibold text-slate-500">Access Token</label><input type="password" id="enToken" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
-              <div><label class="block text-[11px] font-semibold text-slate-500">Mã giọng EN</label><input type="text" id="enVoiceCode" value="en-GB-Standard-N" class="w-full px-2 py-1 border border-slate-300 rounded text-xs" /></div>
-              <div><label class="block text-[11px] font-semibold text-slate-500">Tốc độ</label><select id="enSpeed" class="w-full px-2 py-1 border border-slate-300 rounded text-xs"><option value="0.9">0.9</option><option value="0.95">0.95</option><option value="1.0" selected>1.0 (Chuẩn)</option><option value="1.05">1.05</option></select></div>
+          <!-- Thanh chọn nhanh giọng đọc Vbee EN -->
+          <div class="mt-2.5 bg-white border border-slate-200 rounded-lg p-2.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+              <div class="sm:col-span-6">
+                <label for="enVoicePreset" class="block text-[11px] font-bold text-blue-700 mb-1">🎙️ Chọn giọng đọc Vbee (Tiếng Anh)</label>
+                <select id="enVoicePreset" onchange="onVoicePresetChange('en')" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs bg-white focus:ring-2 focus:ring-blue-500">
+                  <option value="en-GB-Standard-N">Anh - Anh (Nữ) — en-GB-Standard-N (Mặc định)</option>
+                  <option value="en-GB-Standard-A">Anh - Anh (Nữ) — en-GB-Standard-A</option>
+                  <option value="en-GB-Standard-B">Anh - Anh (Nam) — en-GB-Standard-B</option>
+                  <option value="en-GB-Standard-C">Anh - Anh (Nữ) — en-GB-Standard-C</option>
+                  <option value="en-GB-Standard-D">Anh - Anh (Nam) — en-GB-Standard-D</option>
+                  <option value="en-US-Standard-C">Anh - Mỹ (Nữ) — en-US-Standard-C</option>
+                  <option value="en-US-Standard-D">Anh - Mỹ (Nam) — en-US-Standard-D</option>
+                  <option value="en-US-Standard-E">Anh - Mỹ (Nữ) — en-US-Standard-E</option>
+                  <option value="en-AU-Standard-A">Anh - Úc (Nữ) — en-AU-Standard-A</option>
+                  <option value="__custom__">✏️ Nhập mã giọng Vbee tùy chỉnh...</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label for="enVoiceCode" class="block text-[11px] font-semibold text-slate-500 mb-1">Mã giọng (tự nhập/sửa)</label>
+                <input type="text" id="enVoiceCode" value="en-GB-Standard-N" oninput="onVoiceCodeInput('en')" class="w-full px-2 py-1.5 border border-slate-300 rounded-md font-mono text-[11px] bg-slate-50 focus:bg-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="enSpeed" class="block text-[11px] font-semibold text-slate-500 mb-1">Tốc độ</label>
+                <select id="enSpeed" onchange="saveVoicePrefs()" class="w-full px-2 py-1.5 border border-slate-300 rounded-md text-xs bg-white">
+                  <option value="0.85">0.85</option>
+                  <option value="0.9">0.90</option>
+                  <option value="0.95">0.95</option>
+                  <option value="1.0" selected>1.00</option>
+                  <option value="1.05">1.05</option>
+                  <option value="1.1">1.10</option>
+                </select>
+              </div>
             </div>
-          </details>
+            <details class="mt-2 pt-2 border-t border-slate-100">
+              <summary class="cursor-pointer font-semibold text-slate-500 hover:text-blue-700 select-none flex items-center justify-between">
+                <span>⚙️ Cấu hình Vbee API — Tiếng Anh (Đã nạp cứng)</span>
+              </summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                <div><label class="block text-[11px] font-semibold text-slate-500">App ID</label><input type="text" id="enAppId" value="122698c8-3004-4bd7-899d-d1809ee013c2" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-500">Access Token</label><input type="password" id="enToken" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTY0NzU2MDN9.waow8oGBZVbx-A9Ay-KqvdB1a1gjMyjVn1GCm11IjXc" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+              </div>
+              <div class="mt-2 text-right">
+                <button type="button" onclick="resetVoicePrefs('en')" class="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer">↺ Khôi phục giọng mặc định EN</button>
+              </div>
+            </details>
+          </div>
         </div>
       </div>
     </section>
@@ -892,10 +1061,22 @@
           }
         }
 
-        t = t.replace(/\(L\s*X\s*B\s*X\s*D\s*X\s*D\)/gi, "(chiều dài nhân chiều rộng nhân chiều cao mạn nhân mớn nước)");
-        t = t.replace(/(\d+(?:[.,]\d+)?)\s*X\s*(\d+(?:[.,]\d+)?)\s*X\s*(\d+(?:[.,]\d+)?)\s*X\s*(\d+(?:[.,]\d+)?)/gi, (_, a, b, c, d) => {
+        // Kích thước cơ bản của phương tiện thủy (Lmax, Bmax, D, d)
+        t = t.replace(/\(L\s*X\s*B\s*X\s*D\s*X\s*d\)/g, "(chiều dài lớn nhất nhân chiều rộng lớn nhất nhân chiều cao mạn nhân chiều chìm)");
+        t = t.replace(/\(L(?:MAX)?\s*X\s*B(?:MAX)?\s*X\s*D\s*X\s*D\)/gi, "(chiều dài lớn nhất nhân chiều rộng lớn nhất nhân chiều cao mạn nhân chiều chìm)");
+        t = t.replace(/\(LMAX\s*[X×]\s*BMAX\)/gi, "(chiều dài lớn nhất nhân chiều rộng lớn nhất)");
+        t = t.replace(/\(L\s*[X×]\s*B\)/gi, "(chiều dài nhân chiều rộng)");
+        t = t.replace(/(\d+(?:[.,]\d+)?)\s*[X×]\s*(\d+(?:[.,]\d+)?)\s*[X×]\s*(\d+(?:[.,]\d+)?)\s*[X×]\s*(\d+(?:[.,]\d+)?)/gi, (_, a, b, c, d) => {
           return `${readDecimalVI(a)} nhân ${readDecimalVI(b)} nhân ${readDecimalVI(c)} nhân ${readDecimalVI(d)}`;
         });
+        t = t.replace(/(\d+(?:[.,]\d+)?)\s*(MÉT|M)?\s*[X×]\s*(\d+(?:[.,]\d+)?)\s*(MÉT|M)?/gi, (_, a, u1, b, u2) => {
+          const unit1 = u1 ? " mét" : "";
+          const unit2 = u2 ? " mét" : "";
+          return `${readDecimalVI(a)}${unit1} nhân ${readDecimalVI(b)}${unit2}`;
+        });
+
+        // Áp dụng Từ điển cách đọc tùy chỉnh (gồm Lmax, Bmax, (D), (d) và các quy tắc người dùng bổ sung)
+        t = applyCustomDictRules(t, "vi");
 
         // Giờ HHhMM -> HH giờ MM phút
         t = t.replace(/\b(\d{2})[Hh:](\d{2})\b/g, (_, hh, mm) => {
@@ -907,15 +1088,8 @@
           return `${readIntegerVI(d)} tháng ${readIntegerVI(m)} năm ${readIntegerVI(y)}`;
         });
 
-        // Số điện thoại
-        t = t.replace(/\b(0\d{2,3}(?:\.\d{3}){2})\s*\/\s*(0\d{2,3}(?:\.\d{3}){2})\b/g, (_, p1, p2) => {
-          const s1 = p1.replace(/\./g, "").split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
-          const s2 = p2.replace(/\./g, "").split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
-          return `${s1} - ${s2}`;
-        });
-        t = t.replace(/\b(0\d{2,3}(?:\.\d{3}){2})\b/g, (_, p1) => {
-          return p1.replace(/\./g, "").split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
-        });
+        // Số điện thoại: đọc riêng lẻ từng chữ số cho mọi định dạng (chấm, gạch, khoảng trắng, viết liền, +84)
+        t = normalizePhoneNumbersVI(t);
 
         // Mã hiệu, viết tắt, đơn vị
         t = t.replace(/\bMMSI\b/gi, "m m s i");
@@ -1147,13 +1321,20 @@
           return `${spellDigitsSpaced(d)} ${monthWord} ${spellDigitsSpaced(y)}`;
         });
 
-        // Số điện thoại có dấu gạch chéo "/" -> "or"
-        t = t.replace(/\b(0\d{2,3}(?:\.\d{3}){2})\s*\/\s*(0\d{2,3}(?:\.\d{3}){2})\b/g, (_, p1, p2) => {
-          return `${spellDigitsSpaced(p1.replace(/\./g, ""))} or ${spellDigitsSpaced(p2.replace(/\./g, ""))}`;
+        // Kích thước cơ bản của phương tiện thủy (Lmax, Bmax, D, d)
+        t = t.replace(/\(LMAX\s*[X×]\s*BMAX\)/gi, "(maximum length by maximum breadth)");
+        t = t.replace(/\(L(?:MAX)?\s*[X×]\s*B(?:MAX)?\s*[X×]\s*D\s*[X×]\s*D\)/gi, "(maximum length by maximum breadth by moulded depth by draught)");
+        t = t.replace(/(\d+(?:[.,]\d+)?)\s*(M|METERS|METRES)?\s*[X×]\s*(\d+(?:[.,]\d+)?)\s*(M|METERS|METRES)?/gi, (_, a, u1, b, u2) => {
+          const unit1 = u1 ? " meters" : "";
+          const unit2 = u2 ? " meters" : "";
+          return `${spellDecimalEN(a)}${unit1} by ${spellDecimalEN(b)}${unit2}`;
         });
-        t = t.replace(/\b(0\d{2,3}(?:\.\d{3}){2})\b/g, (_, p1) => {
-          return spellDigitsSpaced(p1.replace(/\./g, ""));
-        });
+
+        // Áp dụng Từ điển cách đọc tùy chỉnh (gồm Lmax, Bmax, (D), (d) và các quy tắc người dùng bổ sung)
+        t = applyCustomDictRules(t, "en");
+
+        // Số điện thoại: đọc riêng lẻ từng chữ số cho mọi định dạng (chấm, gạch, khoảng trắng, viết liền, +84)
+        t = normalizePhoneNumbersEN(t);
 
         // Kích thước / khoảng cách thập phân: 79.8M -> 7 9 decimal 8 meters
         t = t.replace(/\b(\d+(?:[.,]\d+)?)\s*M\b/gi, (_, num) => `${spellDecimalEN(num)} meters`);
@@ -1409,8 +1590,421 @@ ISSUED BY MARITIME ADMINISTRATION OF HO CHI MINH CITY.`
       processEnglish();
     }
 
+    // =========================================================================
+    // 5. QUẢN LÝ CHỌN GIỌNG VBEE LINH HOẠT & TỪ ĐIỂN CÁCH ĐỌC TÙY CHỈNH
+    // =========================================================================
+    const VOICE_PREFS_KEY = "nav_tts_vbee_voice_prefs_v1";
+    const CUSTOM_DICT_KEY = "nav_tts_custom_dict_v1";
+
+    const DEFAULT_CUSTOM_DICT = [
+      { id: "def_vi_lmax", lang: "vi", pattern: "Lmax", readAs: "chiều dài lớn nhất", caseSensitive: false, enabled: true, note: "Kích thước cơ bản: Khoảng cách dọc trên boong theo mặt phẳng dọc tâm từ mút lái đến mút mũi" },
+      { id: "def_vi_bmax", lang: "vi", pattern: "Bmax", readAs: "chiều rộng lớn nhất", caseSensitive: false, enabled: true, note: "Kích thước cơ bản: Khoảng cách ngang trên boong ở mặt cắt ngang rộng nhất" },
+      { id: "def_vi_D", lang: "vi", pattern: "(D)", readAs: "chiều cao mạn", caseSensitive: true, enabled: true, note: "Kích thước cơ bản: Chiều cao đo từ đáy đến mép boong ở giữa chiều dài" },
+      { id: "def_vi_d", lang: "vi", pattern: "(d)", readAs: "chiều chìm", caseSensitive: true, enabled: true, note: "Kích thước cơ bản: Khoảng cách đo từ đáy đến mép trên vạch dấu mớn nước an toàn ở giữa chiều dài" },
+      { id: "def_en_lmax", lang: "en", pattern: "Lmax", readAs: "maximum length", caseSensitive: false, enabled: true, note: "Vessel basic dimension: Maximum Length" },
+      { id: "def_en_bmax", lang: "en", pattern: "Bmax", readAs: "maximum breadth", caseSensitive: false, enabled: true, note: "Vessel basic dimension: Maximum Breadth" },
+      { id: "def_en_D", lang: "en", pattern: "(D)", readAs: "moulded depth", caseSensitive: true, enabled: true, note: "Vessel basic dimension: Depth (D)" },
+      { id: "def_en_d", lang: "en", pattern: "(d)", readAs: "draught", caseSensitive: true, enabled: true, note: "Vessel basic dimension: Draught / Draft (d)" }
+    ];
+
+    let customDictRules = [];
+    let currentDictFilter = "all";
+
+    function loadVoicePrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(VOICE_PREFS_KEY) || "{}");
+        const viCode = saved.viVoice || VBEE_CONFIG.voices.vi;
+        const enCode = saved.enVoice || VBEE_CONFIG.voices.en;
+        const viSpd = saved.viSpeed || "1.0";
+        const enSpd = saved.enSpeed || "1.0";
+
+        const viInput = document.getElementById("viVoiceCode");
+        const enInput = document.getElementById("enVoiceCode");
+        const viSpeedEl = document.getElementById("viSpeed");
+        const enSpeedEl = document.getElementById("enSpeed");
+        if (viInput) viInput.value = viCode;
+        if (enInput) enInput.value = enCode;
+        if (viSpeedEl) viSpeedEl.value = viSpd;
+        if (enSpeedEl) enSpeedEl.value = enSpd;
+        syncPresetFromCode("vi");
+        syncPresetFromCode("en");
+      } catch (_) {}
+    }
+
+    function saveVoicePrefs() {
+      try {
+        const data = {
+          viVoice: (document.getElementById("viVoiceCode")?.value || VBEE_CONFIG.voices.vi).trim(),
+          enVoice: (document.getElementById("enVoiceCode")?.value || VBEE_CONFIG.voices.en).trim(),
+          viSpeed: document.getElementById("viSpeed")?.value || "1.0",
+          enSpeed: document.getElementById("enSpeed")?.value || "1.0"
+        };
+        localStorage.setItem(VOICE_PREFS_KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    function syncPresetFromCode(lang) {
+      const presetEl = document.getElementById(lang + "VoicePreset");
+      const codeEl = document.getElementById(lang + "VoiceCode");
+      if (!presetEl || !codeEl) return;
+      const val = codeEl.value.trim();
+      const matched = Array.from(presetEl.options).some(opt => opt.value === val && val !== "__custom__");
+      presetEl.value = matched ? val : "__custom__";
+    }
+
+    function onVoicePresetChange(lang) {
+      const presetEl = document.getElementById(lang + "VoicePreset");
+      const codeEl = document.getElementById(lang + "VoiceCode");
+      if (!presetEl || !codeEl) return;
+      if (presetEl.value !== "__custom__") {
+        codeEl.value = presetEl.value;
+        saveVoicePrefs();
+        showToast(`Đã chọn giọng ${lang.toUpperCase()}: ${presetEl.options[presetEl.selectedIndex].text}`, "success");
+      } else {
+        codeEl.focus();
+        codeEl.select();
+      }
+    }
+
+    function onVoiceCodeInput(lang) {
+      syncPresetFromCode(lang);
+      saveVoicePrefs();
+    }
+
+    function resetVoicePrefs(lang) {
+      const codeEl = document.getElementById(lang + "VoiceCode");
+      const speedEl = document.getElementById(lang + "Speed");
+      if (codeEl) codeEl.value = VBEE_CONFIG.voices[lang];
+      if (speedEl) speedEl.value = "1.0";
+      syncPresetFromCode(lang);
+      saveVoicePrefs();
+      showToast(`Đã khôi phục giọng mặc định ${lang.toUpperCase()}!`, "info");
+    }
+
+    // --- TỪ ĐIỂN CÁCH ĐỌC TÙY CHỈNH ---
+    function loadCustomDict() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_DICT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            customDictRules = parsed;
+            updateDictBadge();
+            renderCustomDictTable();
+            return;
+          }
+        }
+      } catch (_) {}
+      customDictRules = DEFAULT_CUSTOM_DICT.map(r => ({ ...r }));
+      saveCustomDict();
+      updateDictBadge();
+      renderCustomDictTable();
+    }
+
+    function saveCustomDict() {
+      try {
+        localStorage.setItem(CUSTOM_DICT_KEY, JSON.stringify(customDictRules));
+      } catch (_) {}
+      updateDictBadge();
+    }
+
+    function updateDictBadge() {
+      const badge = document.getElementById("dictCountBadge");
+      if (!badge) return;
+      const activeCount = customDictRules.filter(r => r.enabled !== false).length;
+      badge.textContent = String(activeCount);
+    }
+
+    function toggleDictPanel() {
+      const panel = document.getElementById("customDictPanel");
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        renderCustomDictTable();
+      }
+    }
+
+    function setDictFilter(f) {
+      currentDictFilter = f;
+      ["all", "vi", "en"].forEach(k => {
+        const btn = document.getElementById("dictFilter" + k.charAt(0).toUpperCase() + k.slice(1));
+        if (!btn) return;
+        btn.className = (k === f)
+          ? "px-2.5 py-1 rounded-md font-bold bg-[#16325c] text-white cursor-pointer"
+          : "px-2.5 py-1 rounded-md font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+      });
+      renderCustomDictTable();
+    }
+
+    function escapeHtmlStr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCustomDictTable() {
+      const tbody = document.getElementById("customDictTableBody");
+      if (!tbody) return;
+      const q = (document.getElementById("dictSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = customDictRules.filter(r => {
+        if (currentDictFilter !== "all" && r.lang !== currentDictFilter && r.lang !== "both") return false;
+        if (q) {
+          const hay = `${r.pattern} ${r.readAs} ${r.note || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-3 py-4 text-center text-slate-400">Chưa có quy tắc nào phù hợp.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const langBadge = r.lang === "vi"
+          ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-[#16325c] font-bold text-[10px]">VI</span>`
+          : r.lang === "en"
+            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">EN</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px]">VI+EN</span>`;
+        const caseTag = r.caseSensitive
+          ? `<span class="ml-1 px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold" title="Phân biệt chữ HOA / thường">Aa</span>`
+          : "";
+        return `<tr class="${r.enabled === false ? "opacity-50 bg-slate-50" : ""}">
+          <td class="px-2.5 py-2 text-center">
+            <input type="checkbox" ${r.enabled !== false ? "checked" : ""} onchange="toggleDictRuleEnabled('${escapeHtmlStr(r.id)}')" class="cursor-pointer" />
+          </td>
+          <td class="px-2.5 py-2">${langBadge}</td>
+          <td class="px-2.5 py-2 font-mono font-bold text-[#16325c]">${escapeHtmlStr(r.pattern)}${caseTag}</td>
+          <td class="px-2.5 py-2 font-semibold text-emerald-800">${escapeHtmlStr(r.readAs)}</td>
+          <td class="px-2.5 py-2 text-slate-500 text-[11px]">${escapeHtmlStr(r.note || "")}</td>
+          <td class="px-2.5 py-2 text-right whitespace-nowrap">
+            <button type="button" onclick="editDictRule('${escapeHtmlStr(r.id)}')" class="px-1.5 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 rounded cursor-pointer">Sửa</button>
+            <button type="button" onclick="deleteDictRule('${escapeHtmlStr(r.id)}')" class="px-1.5 py-0.5 text-[11px] font-semibold text-red-600 hover:bg-red-50 rounded cursor-pointer">Xóa</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function saveDictRule() {
+      const editId = document.getElementById("dictEditId").value.trim();
+      const lang = document.getElementById("dictLangInput").value;
+      const pattern = document.getElementById("dictPatternInput").value.trim();
+      const readAs = document.getElementById("dictReadInput").value.trim();
+      const note = document.getElementById("dictNoteInput").value.trim();
+      const caseSensitive = document.getElementById("dictCaseInput").checked;
+
+      if (!pattern || !readAs) {
+        showToast("Vui lòng nhập đầy đủ Ký hiệu / Từ gốc và Cách đọc TTS!", "warning");
+        return;
+      }
+
+      if (editId) {
+        const idx = customDictRules.findIndex(r => r.id === editId);
+        if (idx >= 0) {
+          customDictRules[idx] = { ...customDictRules[idx], lang, pattern, readAs, note, caseSensitive };
+        }
+        cancelEditDictRule();
+        showToast(`Đã cập nhật quy tắc "${pattern}" → "${readAs}"`, "success");
+      } else {
+        customDictRules.unshift({
+          id: "usr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          lang,
+          pattern,
+          readAs,
+          note,
+          caseSensitive,
+          enabled: true
+        });
+        document.getElementById("dictPatternInput").value = "";
+        document.getElementById("dictReadInput").value = "";
+        document.getElementById("dictNoteInput").value = "";
+        document.getElementById("dictCaseInput").checked = false;
+        showToast(`Đã thêm quy tắc "${pattern}" → "${readAs}"`, "success");
+      }
+
+      saveCustomDict();
+      renderCustomDictTable();
+      processAll();
+    }
+
+    function editDictRule(id) {
+      const r = customDictRules.find(item => item.id === id);
+      if (!r) return;
+      document.getElementById("dictEditId").value = r.id;
+      document.getElementById("dictLangInput").value = r.lang;
+      document.getElementById("dictPatternInput").value = r.pattern;
+      document.getElementById("dictReadInput").value = r.readAs;
+      document.getElementById("dictNoteInput").value = r.note || "";
+      document.getElementById("dictCaseInput").checked = !!r.caseSensitive;
+      document.getElementById("btnSaveDictRule").textContent = "💾 Cập nhật";
+      document.getElementById("btnCancelDictEdit").classList.remove("hidden");
+      document.getElementById("dictPatternInput").focus();
+    }
+
+    function cancelEditDictRule() {
+      document.getElementById("dictEditId").value = "";
+      document.getElementById("dictPatternInput").value = "";
+      document.getElementById("dictReadInput").value = "";
+      document.getElementById("dictNoteInput").value = "";
+      document.getElementById("dictCaseInput").checked = false;
+      document.getElementById("btnSaveDictRule").textContent = "+ Lưu quy tắc";
+      document.getElementById("btnCancelDictEdit").classList.add("hidden");
+    }
+
+    function toggleDictRuleEnabled(id) {
+      const r = customDictRules.find(item => item.id === id);
+      if (!r) return;
+      r.enabled = r.enabled === false ? true : false;
+      saveCustomDict();
+      renderCustomDictTable();
+      processAll();
+    }
+
+    function deleteDictRule(id) {
+      customDictRules = customDictRules.filter(item => item.id !== id);
+      saveCustomDict();
+      renderCustomDictTable();
+      processAll();
+      showToast("Đã xóa quy tắc khỏi từ điển!", "info");
+    }
+
+    function resetCustomDictDefaults() {
+      customDictRules = DEFAULT_CUSTOM_DICT.map(r => ({ ...r }));
+      saveCustomDict();
+      renderCustomDictTable();
+      processAll();
+      showToast("Đã khôi phục từ điển cách đọc mặc định (Lmax, Bmax, (D), (d))!", "success");
+    }
+
+    function exportCustomDict() {
+      const blob = new Blob([JSON.stringify(customDictRules, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "NAV_TTS_TuDienCachDoc.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Đã xuất file JSON từ điển cách đọc!", "success");
+    }
+
+    function importCustomDict(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result || "[]"));
+          if (!Array.isArray(imported)) throw new Error("Định dạng không hợp lệ");
+          const valid = imported.filter(r => r && r.pattern && r.readAs).map(r => ({
+            id: r.id || ("imp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+            lang: ["vi", "en", "both"].includes(r.lang) ? r.lang : "vi",
+            pattern: String(r.pattern).trim(),
+            readAs: String(r.readAs).trim(),
+            note: String(r.note || "").trim(),
+            caseSensitive: !!r.caseSensitive,
+            enabled: r.enabled !== false
+          }));
+          if (valid.length === 0) throw new Error("Không có quy tắc hợp lệ trong file");
+          customDictRules = valid;
+          saveCustomDict();
+          renderCustomDictTable();
+          processAll();
+          showToast(`Đã nhập ${valid.length} quy tắc từ điển cách đọc!`, "success");
+        } catch (err) {
+          showToast("Lỗi nhập file JSON: " + err.message, "error");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function escapeRegExpStr(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function applyCustomDictRules(text, lang) {
+      if (!text || !Array.isArray(customDictRules) || customDictRules.length === 0) return text;
+      const active = customDictRules
+        .filter(r => r && r.enabled !== false && (r.lang === lang || r.lang === "both") && r.pattern)
+        .sort((a, b) => b.pattern.length - a.pattern.length);
+
+      let out = text;
+      for (const rule of active) {
+        const pat = rule.pattern;
+        const escaped = escapeRegExpStr(pat);
+        const startsWord = /^[A-Za-z0-9À-Ỹà-ỹ_]/.test(pat);
+        const endsWord = /[A-Za-z0-9À-Ỹà-ỹ_]$/.test(pat);
+        const leftBound = startsWord ? "(?<![A-Za-z0-9À-Ỹà-ỹ_])" : "";
+        const rightBound = endsWord ? "(?![A-Za-z0-9À-Ỹà-ỹ_])" : "";
+        const flags = rule.caseSensitive ? "g" : "gi";
+        try {
+          const rx = new RegExp(leftBound + escaped + rightBound, flags);
+          out = out.replace(rx, rule.readAs);
+        } catch (_) {
+          // Fallback nếu trình duyệt không hỗ trợ lookbehind
+          const rx = new RegExp(escaped, flags);
+          out = out.replace(rx, rule.readAs);
+        }
+      }
+      return out;
+    }
+
+    // --- ĐỌC SỐ ĐIỆN THOẠI RIÊNG LẺ TỪNG SỐ (MỌI ĐỊNH DẠNG) ---
+    function spellPhoneDigitsVI(rawPhone) {
+      const hasPlus = rawPhone.trim().startsWith("+");
+      const digits = rawPhone.replace(/\D/g, "");
+      const spoken = digits.split("").map(d => VI_DIGITS[parseInt(d, 10)]).join(" ");
+      return hasPlus ? `cộng ${spoken}` : spoken;
+    }
+
+    function spellPhoneDigitsEN(rawPhone) {
+      const hasPlus = rawPhone.trim().startsWith("+");
+      const digits = rawPhone.replace(/\D/g, "");
+      const spoken = spellDigitsSpaced(digits);
+      return hasPlus ? `plus ${spoken}` : spoken;
+    }
+
+    // Mẫu số điện thoại VN/Quốc tế: 0xxx.xxx.xxx, 0xxx.xxx.xxxx, 0938 882 697, 0283-771-9174, 0938882697, (+84) 28 3771 9174, +84.938.882.697
+    const PHONE_SINGLE_SRC = "(?:\\(?\\+84\\)?(?:[\\s.-]?\\d){8,10}|0\\d{1,3}(?:[\\s.-]\\d{2,4}){2,3}|0\\d{8,10})";
+    const PHONE_PAIR_RX = new RegExp("(?<!\\d)(" + PHONE_SINGLE_SRC + ")\\s*\\/\\s*(" + PHONE_SINGLE_SRC + ")(?!\\d)", "g");
+    const PHONE_SINGLE_RX = new RegExp("(?<!\\d)(" + PHONE_SINGLE_SRC + ")(?!\\d)", "g");
+
+    function normalizePhoneNumbersVI(text) {
+      let out = text.replace(PHONE_PAIR_RX, (m, p1, p2) => {
+        const d1 = p1.replace(/\D/g, "");
+        const d2 = p2.replace(/\D/g, "");
+        if (d1.length < 9 || d1.length > 12 || d2.length < 9 || d2.length > 12) return m;
+        return `${spellPhoneDigitsVI(p1)} - ${spellPhoneDigitsVI(p2)}`;
+      });
+      out = out.replace(PHONE_SINGLE_RX, (m, p1) => {
+        const d1 = p1.replace(/\D/g, "");
+        if (d1.length < 9 || d1.length > 12) return m;
+        return spellPhoneDigitsVI(p1);
+      });
+      return out;
+    }
+
+    function normalizePhoneNumbersEN(text) {
+      let out = text.replace(PHONE_PAIR_RX, (m, p1, p2) => {
+        const d1 = p1.replace(/\D/g, "");
+        const d2 = p2.replace(/\D/g, "");
+        if (d1.length < 9 || d1.length > 12 || d2.length < 9 || d2.length > 12) return m;
+        return `${spellPhoneDigitsEN(p1)} or ${spellPhoneDigitsEN(p2)}`;
+      });
+      out = out.replace(PHONE_SINGLE_RX, (m, p1) => {
+        const d1 = p1.replace(/\D/g, "");
+        if (d1.length < 9 || d1.length > 12) return m;
+        return spellPhoneDigitsEN(p1);
+      });
+      return out;
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
-      // Khởi tạo khung sạch sẵn sàng nạp BM02 hoặc dán bản tin NAV
+      loadVoicePrefs();
+      loadCustomDict();
     });
   </script>
 </body>
